@@ -376,6 +376,10 @@ export async function setAllPlayAnswer(roomId, slot, text) {
 
 // ---------- Editing questions (host) ----------
 
+export async function renameCategory(categoryId, name) {
+  unwrap(await supabase.from('categories').update({ name }).eq('id', categoryId))
+}
+
 export async function updateQuestion(questionId, fields) {
   unwrap(await supabase.from('questions').update(fields).eq('id', questionId))
 }

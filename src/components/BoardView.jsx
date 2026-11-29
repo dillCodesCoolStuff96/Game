@@ -1,13 +1,16 @@
+import { useState } from 'react'
+
 // The category grid. Played questions are blank; clicking one offers to reopen it.
 // tag(question), if given, labels a cell (the setup screen shows question types).
-export default function BoardView({ board, played, onPick, onReopen, tag }) {
+// onRename(category, name), if given, makes the category names editable.
+export default function BoardView({ board, played, onPick, onReopen, tag, onRename }) {
   const rows = Math.max(0, ...board.map((c) => c.questions.length))
 
   return (
     <div className="board" style={{ '--columns': board.length }}>
       {board.map((category) => (
         <div key={category.id} className="board-category">
-          {category.name}
+          {onRename ? <CategoryName category={category} onRename={onRename} /> : category.name}
         </div>
       ))}
       {Array.from({ length: rows }, (_, row) =>
@@ -30,5 +33,29 @@ export default function BoardView({ board, played, onPick, onReopen, tag }) {
         }),
       )}
     </div>
+  )
+}
+
+// An editable category name; saves when you click away or press Enter.
+function CategoryName({ category, onRename }) {
+  const [name, setName] = useState(category.name)
+  function save() {
+    const next = name.trim()
+    if (!next) setName(category.name)
+    else if (next !== category.name) onRename(category, next)
+  }
+  return (
+    <input
+      className="category-name"
+      aria-label="Category name"
+      value={name}
+      maxLength={60}
+      onChange={(e) => setName(e.target.value)}
+      onBlur={save}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+        if (e.key === 'Escape') { setName(category.name); setTimeout(() => e.target.blur()) }
+      }}
+    />
   )
 }

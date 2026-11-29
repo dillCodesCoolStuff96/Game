@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { navigate } from '../nav.js'
-import { ensureBoard, loadBoard, updateQuestion, uploadQuestionImage } from '../storage.js'
+import { ensureBoard, loadBoard, renameCategory, updateQuestion, uploadQuestionImage } from '../storage.js'
 import BoardView from './BoardView.jsx'
 import BonusEditor from './BonusEditor.jsx'
 import Match3Editor from './Match3Editor.jsx'
@@ -70,13 +70,22 @@ export default function BoardEditor() {
         />
       ) : board ? (
         <>
-          <p className="muted">Click a square to edit it.</p>
+          <p className="muted">Click a square to edit it, or click a category name to rename it.</p>
           <BoardView
             board={board}
             played={new Set()}
             onPick={setEditing}
             onReopen={setEditing}
             tag={typeTag}
+            onRename={async (c, name) => {
+              setError('')
+              try {
+                await renameCategory(c.id, name)
+                await reload()
+              } catch (err) {
+                setError(err.message)
+              }
+            }}
           />
           {boardId && <WheelEditor boardId={boardId} />}
           {boardId && <BonusEditor boardId={boardId} />}

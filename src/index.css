@@ -531,6 +531,26 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+/* Category name being edited on the setup screen. */
+.category-name {
+  width: 100%;
+  padding: 6px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-transform: inherit;
+}
+
+.category-name:hover,
+.category-name:focus {
+  border-style: solid;
+  border-color: var(--accent);
+  outline: none;
+}
+
 .board-cell {
   aspect-ratio: 16 / 9;
   border: 0;
