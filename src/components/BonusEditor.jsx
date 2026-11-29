@@ -40,7 +40,7 @@ export default function BonusEditor({ boardId }) {
     <section className="card stack bonus-editor">
       <h2>Bonus games</h2>
       <p className="muted small">
-        When the wheel lands on Bonus game, one of these is picked at random. Teams can trade the
+        When the wheel lands on Bonus game, the team picks one of these (each can be played once). Teams can trade the
         points they just won to play: (points won ÷ 100) × right answers × points each.
       </p>
       {error && <p className="error">{error}</p>}
