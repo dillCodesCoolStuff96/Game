@@ -21,6 +21,6 @@ them). Each folder is one deck; upload a whole folder at once.
 - images/celebrities: 61 celebrity photos (from Wikipedia), mostly B and C list
 - images/got-house-banners: 27 Game of Thrones house banners
 - images/got-nicknames: 47 characters from Game of Thrones, House of the Dragon and A Knight of the Seven Kingdoms, with their real name under the picture; the answer is the nickname (file names are "Nickname (Character)")
-- images/cod-maps: 90 Call of Duty maps from MW2, Black Ops, Black Ops 2, Black Ops 3 and MW3
+- images/cod-maps: 75 Call of Duty maps from MW2, Black Ops, Black Ops 2, Black Ops 3 and MW3
 - images/athlete-colleges: 60 athletes (mostly current NFL and NBA, a few legends, some other sports) with their name under the photo; the answer is the college, every school for transfers (file names are "College (Name)")
 - images/fast-food: 33 fast food menu items (Big Mac, Crunchwrap Supreme, Baconator, Chick-fil-A sandwich, Double-Double…); restaurant logos blurred; the answer is the item (file names are "Item (Restaurant)")
