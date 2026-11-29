@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadWheel, saveWheel } from '../storage.js'
-import { defaultWheel, sliceTypes } from '../wheel.js'
+import { DEFAULT_BOOST_ODDS, defaultWheel, sliceTypes } from '../wheel.js'
 import { WheelGraphic } from './Wheel.jsx'
 
 // Wheel setup: how often it comes up after a correct answer, and its slices.
@@ -71,6 +71,48 @@ export default function WheelEditor({ boardId }) {
           <strong>{Math.round((wheel.chance_big ?? wheel.chance) * 100)}%</strong>
         </span>
       </label>
+
+      <label className="field wheel-chance">
+        <span>Chance of the multiplier reel (1X–5X on point slices) when a team spins</span>
+        <span className="wheel-chance-row">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value={Math.round((wheel.boost_chance ?? 0) * 100)}
+            onChange={(e) => setWheel({ ...wheel, boost_chance: Number(e.target.value) / 100 })}
+          />
+          <strong>{Math.round((wheel.boost_chance ?? 0) * 100)}%</strong>
+        </span>
+      </label>
+
+      <div className="field">
+        <span>Multiplier odds (% for each)</span>
+        <div className="boost-odds">
+          {(wheel.boost_odds ?? DEFAULT_BOOST_ODDS).map((odds, i, all) => (
+            <label key={i}>
+              <strong>{i + 1}X</strong>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={odds}
+                onChange={(e) =>
+                  setWheel({
+                    ...wheel,
+                    boost_odds: all.map((o, j) => (j === i ? Math.max(0, Number(e.target.value)) : o)),
+                  })
+                }
+              />
+            </label>
+          ))}
+        </div>
+        {(() => {
+          const total = (wheel.boost_odds ?? DEFAULT_BOOST_ODDS).reduce((a, b) => a + b, 0)
+          return total !== 100 && <span className="muted small">Adds up to {total}% (they're scaled to fit)</span>
+        })()}
+      </div>
 
       <div className="wheel-editor-body">
         <ol className="wheel-slices">

@@ -99,3 +99,32 @@ export function playBreakEven() {
     tone(ctx, { type: 'square', frequency, start: fanfare + 0.36, duration: 0.7, volume: 0.07 })
   }
 }
+
+// Multiplier reel: slot-machine ticks that slow down over `seconds`.
+export function playReel(seconds = 2.6) {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime
+  let t = 0
+  let gap = 0.05
+  while (t < seconds - 0.1) {
+    tone(ctx, { type: 'square', frequency: 900 + (t * 37) % 300, start: start + t, duration: 0.04, volume: 0.07 })
+    t += gap
+    gap *= 1.09
+  }
+}
+
+// Reel lands: a jackpot ding-ding-ding (or a sad womp for 1X).
+export function playJackpot(boost) {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime
+  if (boost <= 1) {
+    tone(ctx, { type: 'sawtooth', frequency: 220, start, duration: 0.35, volume: 0.12 })
+    tone(ctx, { type: 'sawtooth', frequency: 165, start: start + 0.35, duration: 0.6, volume: 0.12 })
+    return
+  }
+  for (let i = 0; i < 2 + boost; i++) {
+    tone(ctx, { type: 'square', frequency: 1047 + i * 131, start: start + i * 0.1, duration: 0.09, volume: 0.1 })
+  }
+}

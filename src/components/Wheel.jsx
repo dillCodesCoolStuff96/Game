@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playBuzzer, playDing } from '../sounds.js'
+import { playAlarm, playBuzzer, playDing, playJackpot, playReel } from '../sounds.js'
 import {
   chooseBonus,
   closeWheel,
@@ -12,9 +12,47 @@ import {
   wheelSteal,
 } from '../storage.js'
 import { teamColor } from '../teamColors.js'
-import { sliceColor, sliceLabel } from '../wheel.js'
+import { boostSlices, sliceColor, sliceLabel } from '../wheel.js'
 
 const SPIN_MS = 6000
+// Multiplier reel timings (ms from the spin): reel spins, lands, flies over.
+const REEL_MS = 2600
+const LAND_HOLD_MS = 900
+const FLY_MS = 700
+const BOOST_MS = REEL_MS + LAND_HOLD_MS + FLY_MS + 300
+const REEL_LOOPS = 5
+const REEL_ROW = 140 // px per number on the reel
+
+// The vertical multiplier reel: 1X..5X repeated, scrolling down to `boost`.
+function MultiplierReel({ boost, phase }) {
+  const [go, setGo] = useState(false)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setGo(true))
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  const strip = Array.from({ length: REEL_LOOPS * 5 + 5 }, (_, i) => (i % 5) + 1)
+  const target = REEL_LOOPS * 5 + boost - 1
+  return (
+    <div className={`multiplier-reel ${phase}`}>
+      <p className="multiplier-title">MULTIPLIER!</p>
+      <div className="reel-window">
+        <div
+          className="reel-strip"
+          style={{
+            transform: `translateY(${go ? -target * REEL_ROW : 0}px)`,
+            transition: `transform ${REEL_MS}ms cubic-bezier(0.15, 0.7, 0.2, 1)`,
+          }}
+        >
+          {strip.map((n, i) => (
+            <span key={i} className={`reel-value x${n}`}>
+              {n}X
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 // The wheel drawing. Slice 0 starts at the top and slices go clockwise; the
 // pointer is at the top. `rotation` turns the whole wheel clockwise.
@@ -160,19 +198,36 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
   // Start at rest so the spin animates; jump straight to the result if the
   // TV was opened after the spin.
   const [rotation, setRotation] = useState(wheel.status === 'spinning' ? 0 : landed)
+  // Multiplier reel: null, or 'reel' -> 'landed' -> 'fly' -> 'done'.
+  const [boostPhase, setBoostPhase] = useState(null)
+  const boost = wheel.boost ?? null
 
   useEffect(() => {
     if (wheel.status !== 'spinning') return
-    const frame = requestAnimationFrame(() => setRotation(landed))
+    const timers = []
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms))
+    // With a multiplier, the reel plays first and the wheel spins after.
+    const delay = boost ? BOOST_MS : 0
+    if (boost) {
+      at(0, () => {
+        setBoostPhase('reel')
+        playAlarm()
+        playReel(REEL_MS / 1000)
+      })
+      at(REEL_MS, () => {
+        setBoostPhase('landed')
+        playJackpot(boost)
+      })
+      at(REEL_MS + LAND_HOLD_MS, () => setBoostPhase('fly'))
+      at(REEL_MS + LAND_HOLD_MS + FLY_MS, () => setBoostPhase('done'))
+    }
+    at(delay + 30, () => setRotation(landed))
     // Apply the slice once the wheel stops.
-    const done = setTimeout(() => {
+    at(delay + SPIN_MS + 200, () => {
       playDing()
       run(() => resolveWheel(room.id))
-    }, SPIN_MS + 200)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(done)
-    }
+    })
+    return () => timers.forEach(clearTimeout)
     // Only a new spin should restart this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wheel.status, wheel.slice])
@@ -182,6 +237,11 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
     if (wheel.status === 'ready') playBuzzer()
   }, [wheel.status])
 
+  // Boosted labels show once the multiplier has flown over (or straight away
+  // if the TV was opened after the spin).
+  const boosted =
+    Boolean(boost) && (boostPhase === 'done' || (wheel.status !== 'spinning' && wheel.status !== 'ready'))
+  const reelShowing = Boolean(boost) && ['reel', 'landed', 'fly'].includes(boostPhase)
   const finished = wheel.status === 'done' || wheel.status === 'bonus_room'
   const picking = ['bonus', 'pick', 'chosen'].includes(wheel.status)
   // The Bonus room slice goes straight into the room on Continue.
@@ -247,7 +307,7 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
   })
 
   return (
-    <div className="wheel-overlay" style={{ '--team': teamColor(teams, wheel.team_id) }}>
+    <div className={`wheel-overlay ${boostPhase === 'reel' ? 'quake' : ''}`} style={{ '--team': teamColor(teams, wheel.team_id) }}>
       <p className="wheel-title">
         <span>WHEEL!</span> {team?.name}
       </p>
@@ -255,7 +315,15 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
       {picking ? (
         <BonusGameRoom wheel={wheel} onPick={(i) => run(() => chooseBonus(room.id, i))} />
       ) : (
-        <WheelGraphic slices={slices} rotation={rotation} spinning={wheel.status === 'spinning'} />
+        <div className="wheel-stage">
+          <WheelGraphic
+            slices={boosted ? boostSlices(slices, boost) : slices}
+            rotation={rotation}
+            spinning={wheel.status === 'spinning' && rotation !== 0}
+          />
+          {boosted && boost > 1 && <span className="wheel-boost-badge">{boost}X</span>}
+          {reelShowing && <MultiplierReel boost={boost} phase={boostPhase} />}
+        </div>
       )}
 
       <div className="wheel-status">

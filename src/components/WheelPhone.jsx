@@ -48,7 +48,9 @@ export default function WheelPhone({ state, me, refresh }) {
   } else if (wheel.status === 'ready') {
     body = <p className="caption">{spinner?.name} is about to spin the wheel!</p>
   } else if (wheel.status === 'spinning') {
-    body = <p className="caption wheel-phone-spinning">Spinning…</p>
+    body = (
+      <p className="caption wheel-phone-spinning">{wheel.boost ? 'MULTIPLIER!! Watch the TV…' : 'Spinning…'}</p>
+    )
   } else if (wheel.status === 'choose' && mine) {
     body = (
       <div className="stack wheel-steal">

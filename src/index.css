@@ -1426,6 +1426,141 @@ input[type='file'] {
   text-decoration: line-through;
 }
 
+.wheel-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.wheel-overlay.quake {
+  animation: quake 0.12s linear infinite;
+}
+
+@keyframes quake {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-10px, 6px) rotate(-0.6deg); }
+  50% { transform: translate(8px, -8px) rotate(0.5deg); }
+  75% { transform: translate(-6px, -4px) rotate(-0.3deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+
+.multiplier-reel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 28px 24px;
+  border: 4px solid var(--accent);
+  border-radius: 24px;
+  background: #0b1020;
+  box-shadow: 0 0 60px rgba(245, 197, 66, 0.6);
+  transform: translate(-50%, -50%);
+  animation: reel-in 0.35s ease-out;
+}
+
+.multiplier-reel.fly {
+  animation: reel-fly 0.7s ease-in forwards;
+}
+
+.multiplier-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 3rem);
+  font-weight: 900;
+  color: var(--accent);
+  animation: pulse 0.3s ease-in-out infinite alternate;
+}
+
+.reel-window {
+  width: 260px;
+  height: 140px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+
+.reel-strip {
+  display: flex;
+  flex-direction: column;
+}
+
+.reel-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  flex-shrink: 0;
+  font-size: 6.5rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.reel-value.x1 { color: #94a3b8; }
+.reel-value.x2 { color: #22c55e; }
+.reel-value.x3 { color: #3b82f6; }
+.reel-value.x4 { color: #a855f7; }
+.reel-value.x5 { color: #f5c542; text-shadow: 0 0 20px rgba(245, 197, 66, 0.9); }
+
+.multiplier-reel.landed .reel-window {
+  mask-image: none;
+  box-shadow: 0 0 0 4px var(--accent);
+  animation: pop 0.3s ease-out;
+}
+
+@keyframes reel-in {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+@keyframes reel-fly {
+  40% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0.2) rotate(540deg); opacity: 0; }
+}
+
+.wheel-boost-badge {
+  position: absolute;
+  top: 2%;
+  right: -2%;
+  z-index: 1;
+  padding: 6px 20px;
+  border: 4px solid #0b1020;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0b1020;
+  font-size: clamp(2rem, 4vw, 4rem);
+  font-weight: 900;
+  transform: rotate(12deg);
+  box-shadow: 0 0 30px rgba(245, 197, 66, 0.7);
+  animation: badge-slam 0.45s ease-out;
+  pointer-events: none;
+}
+
+@keyframes badge-slam {
+  0% { transform: rotate(12deg) scale(3); opacity: 0; }
+  70% { transform: rotate(12deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(12deg) scale(1); }
+}
+
+.boost-odds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.boost-odds label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.boost-odds input {
+  width: 70px;
+}
+
 .wheel-overlay .host-controls {
   margin-top: 0;
 }

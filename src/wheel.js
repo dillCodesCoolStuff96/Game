@@ -34,6 +34,14 @@ export function sliceColor(slice, index) {
 
 // Big questions (400+) can have their own, lower chance so a big win plus a
 // bonus game doesn't snowball. Wheels saved before this use the normal chance.
+// Multiplier reel: slice types it boosts, and default odds for 1X..5X.
+export const BOOSTED_TYPES = ['points', 'steal', 'shots']
+export const DEFAULT_BOOST_ODDS = [25, 40, 20, 10, 5]
+export const boostSlices = (slices, boost) =>
+  boost > 1
+    ? slices.map((s) => (BOOSTED_TYPES.includes(s.type) ? { ...s, amount: s.amount * boost } : s))
+    : slices
+
 export const BIG_QUESTION = 400
 export const wheelChance = (wheel, value) =>
   value >= BIG_QUESTION && wheel.chance_big != null ? wheel.chance_big : wheel.chance
@@ -41,6 +49,8 @@ export const wheelChance = (wheel, value) =>
 export const defaultWheel = {
   chance: 0.25,
   chance_big: 0.1,
+  boost_chance: 0.1,
+  boost_odds: [25, 40, 20, 10, 5],
   slices: [
     { type: 'points', amount: 100 },
     { type: 'double' },
