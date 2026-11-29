@@ -17,7 +17,7 @@ import { boostSlices, sliceColor, sliceLabel } from '../wheel.js'
 const SPIN_MS = 12000
 // Multiplier reel timings: it shows up beside the wheel this far into the
 // spin, spins, lands, then flies onto the wheel before it stops.
-const REEL_START_MS = 4000
+const REEL_START_MS = 3000
 const REEL_MS = 4500
 const LAND_HOLD_MS = 900
 const FLY_MS = 700
