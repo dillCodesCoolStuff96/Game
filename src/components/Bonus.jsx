@@ -31,11 +31,22 @@ export function BonusTV({ room, teams, decks, run }) {
   const correct = ahead ? local.correct : (bonus.correct ?? 0)
   const order = (ahead ? local.order : bonus.order) ?? []
   const outOfItems = bonus.order && index >= order.length
-  const item = deck && bonusItem({ ...bonus, order }, deck, index)
+  const nextItem = deck && bonusItem({ ...bonus, order }, deck, index)
+
+  // After a right answer, the item stays up for a moment with its answer
+  // underneath before the next one shows.
+  const [flash, setFlash] = useState(null)
+  const flashTimer = useRef(null)
+  useEffect(() => () => clearTimeout(flashTimer.current), [])
+  const item = flash ?? nextItem
 
   function mark(isCorrect) {
-    if (bonus.status !== 'playing' || outOfItems || remaining <= 0) return
-    if (isCorrect) playBlip()
+    if (bonus.status !== 'playing' || outOfItems || remaining <= 0 || flash) return
+    if (isCorrect) {
+      playBlip()
+      setFlash(nextItem)
+      flashTimer.current = setTimeout(() => setFlash(null), 1000)
+    }
     setLocal({
       index: index + 1,
       correct: correct + (isCorrect ? 1 : 0),
@@ -108,7 +119,7 @@ export function BonusTV({ room, teams, decks, run }) {
         <div className="bonus-play">
           <p className={`allplay-clock ${remaining <= 10 ? 'urgent' : ''}`}>{remaining}s</p>
           <div className="bonus-item">
-            {outOfItems ? (
+            {outOfItems && !flash ? (
               <p className="muted">That's every item!</p>
             ) : item?.image_url ? (
               <img src={item.image_url} alt="" />
@@ -116,6 +127,7 @@ export function BonusTV({ room, teams, decks, run }) {
               <p>{item?.prompt}</p>
             )}
           </div>
+          <p className={`bonus-answer ${flash ? 'show' : ''}`}>✓ {flash?.answer}</p>
           <p className="bonus-score">
             {correct} right · {bonus.multiplier * correct * bonus.points_per} points
           </p>
