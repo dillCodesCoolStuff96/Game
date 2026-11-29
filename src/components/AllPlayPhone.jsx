@@ -221,6 +221,7 @@ function OrderSheet({ room, answers, editable, save }) {
 // don't overwrite yours.
 function BoxSheet({ room, answers, editable, save }) {
   const labels = room.allplay.format === 'single' ? [''] : room.allplay.labels
+  const images = room.allplay.images ?? []
   const [drafts, setDrafts] = useState({})
   const [focused, setFocused] = useState(null)
   const timers = useRef({})
@@ -251,7 +252,14 @@ function BoxSheet({ room, answers, editable, save }) {
         const value = focused === slot ? (drafts[slot] ?? '') : (answer?.text ?? '')
         return (
           <label key={slot} className="allplay-box">
-            {label && <span>{label}</span>}
+            {images[slot] ? (
+              <span className="allplay-box-picture">
+                <span>{label}</span>
+                <img src={images[slot]} alt="" />
+              </span>
+            ) : (
+              label && <span>{label}</span>
+            )}
             <span className="allplay-box-input">
               <input
                 placeholder={label ? 'Your answer' : 'Type your answer'}

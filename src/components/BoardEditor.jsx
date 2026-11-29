@@ -126,6 +126,11 @@ const formats = {
     keyLabel: 'Answer key, one per line (use / for other accepted spellings)',
     placeholder: 'Dasher\nDancer\nRudolph/Rudolf',
   },
+  pictures: {
+    name: 'Name the pictures',
+    keyLabel: '',
+    placeholder: '',
+  },
   order: {
     name: 'Put in order',
     keyLabel: 'One box per line, in the right order: box label = answer (same label twice = either order)',
@@ -162,7 +167,19 @@ function QuestionForm({ question, category, onDone }) {
     isDrawing ? (question.allplay?.prompts ?? []).join('\n') : '',
   )
   const [format, setFormat] = useState(
-    isAllPlay ? (question.allplay?.order ? 'order' : (question.allplay?.format ?? 'list')) : 'list',
+    isAllPlay
+      ? question.allplay?.pictures
+        ? 'pictures'
+        : question.allplay?.order
+          ? 'order'
+          : (question.allplay?.format ?? 'list')
+      : 'list',
+  )
+  // Name-the-pictures boxes: [{ image_url, answer }].
+  const [pics, setPics] = useState(
+    isAllPlay && question.allplay?.pictures
+      ? question.allplay.items.map(({ image_url, answer }) => ({ image_url, answer }))
+      : [],
   )
   const [keyText, setKeyText] = useState(
     isAllPlay ? keyToText({ ...question.allplay, format: question.allplay?.order ? 'order' : question.allplay?.format }) : '',
@@ -174,6 +191,24 @@ function QuestionForm({ question, category, onDone }) {
   const [fuzzySeconds, setFuzzySeconds] = useState(question.fuzzy_seconds ?? 20)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  // Each picture's file name becomes its answer (e.g. "Tickle Me Elmo.jpg").
+  async function addPictures(files) {
+    if (!files.length) return
+    setBusy(true)
+    setError('')
+    try {
+      const added = []
+      for (const file of files) {
+        const answer = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim()
+        added.push({ image_url: await uploadQuestionImage(file), answer })
+      }
+      setPics((p) => [...p, ...added])
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+  }
 
   async function upload(file, apply) {
     if (!file) return
@@ -207,8 +242,16 @@ function QuestionForm({ question, category, onDone }) {
         ...base,
         kind: 'allplay',
         image_url: imageUrl || null,
+        // Name-the-pictures is fill-in-the-boxes with a numbered picture per box.
+        allplay: format === 'pictures' ? {
+          format: 'blanks',
+          pictures: true,
+          seconds: allSeconds,
+          items: pics.map((p, i) => ({ label: String(i + 1), image_url: p.image_url, answer: p.answer.trim() })),
+          penalty,
+        } :
         // Put-in-order is fill-in-the-boxes with a bank of names to place.
-        allplay: {
+        {
           format: format === 'order' ? 'blanks' : format,
           ...(format === 'order' && { order: true }),
           seconds: allSeconds,
@@ -231,7 +274,16 @@ function QuestionForm({ question, category, onDone }) {
       setError('Add both pictures, or switch to another question type.')
       return
     }
-    if (mode === 'allplay') {
+    if (mode === 'allplay' && format === 'pictures') {
+      if (!pics.length) {
+        setError('Add some pictures.')
+        return
+      }
+      if (pics.some((p) => !p.answer.trim())) {
+        setError('Every picture needs an answer.')
+        return
+      }
+    } else if (mode === 'allplay') {
       const items = textToKey(format, keyText)
       if (!items.length) {
         setError('Add the answer key.')
@@ -254,7 +306,7 @@ function QuestionForm({ question, category, onDone }) {
   }
 
   const spots = spotdiff.spots ?? []
-  const picture = (mode === 'buzz' || mode === 'allplay') && (
+  const picture = (mode === 'buzz' || (mode === 'allplay' && format !== 'pictures')) && (
     <div className="field">
       <span>Picture (optional)</span>
       {imageUrl && (
@@ -356,6 +408,44 @@ function QuestionForm({ question, category, onDone }) {
               ))}
             </div>
           </div>
+          {format === 'pictures' ? (
+            <div className="field">
+              <span>Pictures, numbered in this order; the file name becomes the answer</span>
+              <ol className="pics-editor">
+                {pics.map((p, i) => (
+                  <li key={i}>
+                    <span className="muted">{i + 1}</span>
+                    <img src={p.image_url} alt="" />
+                    <input
+                      aria-label={`Answer for picture ${i + 1}`}
+                      value={p.answer}
+                      onChange={(e) =>
+                        setPics((all) => all.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="remove"
+                      aria-label={`Remove picture ${i + 1}`}
+                      onClick={() => setPics((all) => all.filter((_, j) => j !== i))}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <input
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                disabled={busy}
+                onChange={(e) => addPictures([...e.target.files])}
+              />
+              <span className="muted small">
+                Use / in an answer for other accepted names (e.g. Tickle Me Elmo/Elmo).
+              </span>
+            </div>
+          ) : (
           <label className="field">
             <span>{formats[format].keyLabel}</span>
             <textarea
@@ -368,6 +458,7 @@ function QuestionForm({ question, category, onDone }) {
               The TV suggests ✓/✗ from this key; you can still tap any answer to change it.
             </span>
           </label>
+          )}
           <label className="field">
             <span>Answering time (seconds)</span>
             <input

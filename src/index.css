@@ -1883,3 +1883,109 @@ input[type='file'] {
   flex: 1;
   font-weight: 700;
 }
+
+/* Name-the-pictures all-play: numbered pictures on the TV, thumbnails on phones. */
+.allplay-pictures {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.allplay-pictures li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 21vh;
+  overflow: hidden;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.allplay-pictures img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.allplay-picture-number {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 800;
+  font-size: clamp(0.9rem, 1.3vw, 1.3rem);
+}
+
+.allplay-key-picture {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.allplay-box-picture {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.allplay-box-picture img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.pics-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pics-editor li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pics-editor img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.pics-editor input {
+  flex: 1;
+}
+
+/* Grading rows for picture boxes: thumbnail beside its answer. */
+.allplay-key:has(.allplay-key-picture) {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Smaller countdown when the screen is full of pictures. */
+.allplay-clock.compact {
+  font-size: clamp(2.4rem, 4.5vw, 4.5rem);
+}

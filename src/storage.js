@@ -276,6 +276,10 @@ export async function showQuestion(room, question, teams = []) {
       seconds: question.allplay.seconds,
       penalty: Boolean(question.allplay.penalty),
     }
+    // Picture boxes: phones show each box's picture next to it.
+    if (question.allplay.pictures) {
+      allplay.images = question.allplay.items.map((item) => item.image_url)
+    }
     // Put-in-order questions: every answer is shown, shuffled, for teams to place.
     if (question.allplay.order) {
       allplay.order = true

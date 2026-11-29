@@ -126,14 +126,24 @@ export default function AllPlayHost({ question, state, run, controls }) {
                 ))}
               </ul>
             )}
-            {allplay.format === 'blanks' && !allplay.order && (
+            {allplay.pictures && (
+              <ol className="allplay-pictures">
+                {allplay.items.map((item, i) => (
+                  <li key={i}>
+                    <span className="allplay-picture-number">{item.label}</span>
+                    <img src={item.image_url} alt="" />
+                  </li>
+                ))}
+              </ol>
+            )}
+            {allplay.format === 'blanks' && !allplay.order && !allplay.pictures && (
               <ol className="allplay-labels">
                 {allplay.items.map((item, i) => (
                   <li key={i}>{item.label}</li>
                 ))}
               </ol>
             )}
-            <p className={`allplay-clock ${stage === 'answering' && remaining <= 10 ? 'urgent' : ''}`}>
+            <p className={`allplay-clock ${allplay.pictures ? 'compact' : ''} ${stage === 'answering' && remaining <= 10 ? 'urgent' : ''}`}>
               {remaining}s
             </p>
             {stage === 'answering' && (
@@ -256,7 +266,8 @@ function Grading({ allplay, teams, answers, judged, counts, onToggle, editable }
       {allplay.items.map((item, slot) => (
         <Row key={slot}>
           <div className="allplay-key">
-            {item.label && <strong>{item.label}</strong>}
+            {item.image_url && <img className="allplay-key-picture" src={item.image_url} alt="" />}
+            {item.label && !item.image_url && <strong>{item.label}</strong>}
             <span className="muted">{item.answer.split('/')[0]}</span>
           </div>
           {teams.map((t) => (
