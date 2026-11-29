@@ -118,6 +118,14 @@ export function BonusTV({ room, teams, decks, run }) {
       {bonus.status === 'playing' && (
         <div className="bonus-play">
           <p className={`allplay-clock ${remaining <= 10 ? 'urgent' : ''}`}>{remaining}s</p>
+          {/* Running tally on the side: right out of how many they've seen. */}
+          <div className="bonus-tally">
+            <span className="bonus-tally-label">Right</span>
+            <span key={correct} className="bonus-tally-count">
+              {correct}
+              <small>/{index}</small>
+            </span>
+          </div>
           <div className="bonus-item">
             {outOfItems && !flash ? (
               <p className="muted">That's every item!</p>

@@ -1549,6 +1549,41 @@ input[type='file'] {
   to { transform: scale(1); opacity: 1; }
 }
 
+.bonus-tally {
+  position: fixed;
+  top: 50%;
+  right: 4vw;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 28px;
+  border: 3px solid var(--team);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.bonus-tally-label {
+  font-size: clamp(1rem, 1.6vw, 1.6rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted, #94a3b8);
+}
+
+.bonus-tally-count {
+  font-size: clamp(3rem, 7vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--accent);
+  animation: pop 0.3s ease-out;
+}
+
+.bonus-tally-count small {
+  font-size: 0.45em;
+  color: var(--text, #fff);
+}
+
 .bonus-score {
   font-size: clamp(1.3rem, 2.4vw, 2.4rem);
   font-weight: 800;
