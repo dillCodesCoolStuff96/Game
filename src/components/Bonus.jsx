@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNow } from '../allplay.js'
 import { bonusItem } from '../bonus.js'
-import { playAlarm, playBlip, playBuzzer } from '../sounds.js'
+import { playAlarm, playBlip, playBreakEven, playBuzzer } from '../sounds.js'
 import {
   bonusChoose,
   bonusFinish,
@@ -10,6 +10,36 @@ import {
   closeBonus,
 } from '../storage.js'
 import { teamColor } from '../teamColors.js'
+
+// How many right answers win back the points the team traded to play.
+const breakEvenAt = (bonus) => {
+  const per = bonus.multiplier * bonus.points_per
+  return bonus.value > 0 && per > 0 ? Math.ceil(bonus.value / per) : null
+}
+
+// Confetti for the break-even celebration (fixed pattern, so no randomness in render).
+const CONFETTI_COLORS = ['#f5c542', '#ef4444', '#22c55e', '#3b82f6', '#ec4899', '#ffffff']
+const CONFETTI = Array.from({ length: 70 }, (_, i) => ({
+  left: `${(i * 37) % 100}%`,
+  delay: `${((i * 53) % 60) / 100}s`,
+  duration: `${1.6 + ((i * 29) % 12) / 10}s`,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+  turn: `${(i % 2 ? 1 : -1) * (360 + ((i * 71) % 360))}deg`,
+}))
+
+function BreakEvenParty() {
+  return (
+    <div className="break-even-party" aria-hidden="true">
+      {CONFETTI.map((c, i) => (
+        <span
+          key={i}
+          style={{ left: c.left, background: c.color, animationDelay: c.delay, animationDuration: c.duration, '--turn': c.turn }}
+        />
+      ))}
+      <p className="break-even-banner">BREAK EVEN!</p>
+    </div>
+  )
+}
 
 // What the team is playing for, e.g. "5 × 5 points per right answer".
 const stakes = (bonus) => `${bonus.multiplier} × ${bonus.points_per} points per right answer`
@@ -38,10 +68,21 @@ export function BonusTV({ room, teams, decks, run }) {
   const [flash, setFlash] = useState(null)
   const flashTimer = useRef(null)
   useEffect(() => () => clearTimeout(flashTimer.current), [])
+  const breakEven = breakEvenAt(bonus)
+  const [party, setParty] = useState(false)
+  const partyTimer = useRef(null)
+  useEffect(() => () => clearTimeout(partyTimer.current), [])
   const item = flash ?? nextItem
 
   function mark(isCorrect) {
     if (bonus.status !== 'playing' || outOfItems || remaining <= 0 || flash) return
+    if (isCorrect && breakEven && correct + 1 === breakEven) {
+      // They've won back what they traded: alarm and confetti.
+      playBreakEven()
+      setParty(true)
+      clearTimeout(partyTimer.current)
+      partyTimer.current = setTimeout(() => setParty(false), 3200)
+    }
     if (isCorrect) {
       playBlip()
       setFlash(nextItem)
@@ -119,13 +160,27 @@ export function BonusTV({ room, teams, decks, run }) {
         <div className="bonus-play">
           <p className={`allplay-clock ${remaining <= 10 ? 'urgent' : ''}`}>{remaining}s</p>
           {/* Running tally on the side: right out of how many they've seen. */}
-          <div className="bonus-tally">
-            <span className="bonus-tally-label">Right</span>
-            <span key={correct} className="bonus-tally-count">
-              {correct}
-              <small>/{index}</small>
-            </span>
+          <div className={`bonus-tally ${breakEven && correct >= breakEven ? 'even' : ''}`}>
+            <p className="tally-row correct">
+              <span>Correct</span>
+              <strong key={correct}>{correct}</strong>
+            </p>
+            <p className="tally-row passed">
+              <span>Passed</span>
+              <strong key={index - correct}>{index - correct}</strong>
+            </p>
+            <p className="tally-row total">
+              <span>Total</span>
+              <strong key={index}>{index}</strong>
+            </p>
+            {breakEven && (
+              <p className="tally-row break-even">
+                <span>Break even</span>
+                <strong>{correct >= breakEven ? '✓' : breakEven}</strong>
+              </p>
+            )}
           </div>
+          {party && <BreakEvenParty />}
           <div className="bonus-item">
             {outOfItems && !flash ? (
               <p className="muted">That's every item!</p>

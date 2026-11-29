@@ -71,3 +71,31 @@ export function playDing() {
   tone(ctx, { type: 'sine', frequency: 880, start, duration: 0.18, volume: 0.2 })
   tone(ctx, { type: 'sine', frequency: 1320, start: start + 0.16, duration: 0.4, volume: 0.2 })
 }
+
+// Break-even alarm for bonus games: a rising siren wail, then a victory fanfare.
+export function playBreakEven() {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime
+  for (let i = 0; i < 2; i++) {
+    const at = start + i * 0.5
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sawtooth'
+    osc.frequency.setValueAtTime(500, at)
+    osc.frequency.exponentialRampToValueAtTime(1400, at + 0.45)
+    gain.gain.setValueAtTime(0.0001, at)
+    gain.gain.linearRampToValueAtTime(0.15, at + 0.03)
+    gain.gain.linearRampToValueAtTime(0.0001, at + 0.48)
+    osc.connect(gain).connect(ctx.destination)
+    osc.start(at)
+    osc.stop(at + 0.5)
+  }
+  const fanfare = start + 1.05
+  ;[523, 659, 784].forEach((frequency, i) =>
+    tone(ctx, { type: 'square', frequency, start: fanfare + i * 0.12, duration: 0.12, volume: 0.12 }),
+  )
+  for (const frequency of [523, 659, 784, 1047]) {
+    tone(ctx, { type: 'square', frequency, start: fanfare + 0.36, duration: 0.7, volume: 0.07 })
+  }
+}
