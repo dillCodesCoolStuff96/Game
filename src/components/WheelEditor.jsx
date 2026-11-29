@@ -43,7 +43,7 @@ export default function WheelEditor({ boardId }) {
       <h2>Wheel</h2>
 
       <label className="field wheel-chance">
-        <span>Chance the wheel comes up after a correct answer</span>
+        <span>Chance the wheel comes up after a correct answer (100–300 questions)</span>
         <span className="wheel-chance-row">
           <input
             type="range"
@@ -54,6 +54,21 @@ export default function WheelEditor({ boardId }) {
             onChange={(e) => setWheel({ ...wheel, chance: Number(e.target.value) / 100 })}
           />
           <strong>{Math.round(wheel.chance * 100)}%</strong>
+        </span>
+      </label>
+
+      <label className="field wheel-chance">
+        <span>Chance on 400 and 500 questions</span>
+        <span className="wheel-chance-row">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value={Math.round((wheel.chance_big ?? wheel.chance) * 100)}
+            onChange={(e) => setWheel({ ...wheel, chance_big: Number(e.target.value) / 100 })}
+          />
+          <strong>{Math.round((wheel.chance_big ?? wheel.chance) * 100)}%</strong>
         </span>
       </label>
 

@@ -32,8 +32,15 @@ export function sliceColor(slice, index) {
   return pair[index % 2]
 }
 
+// Big questions (400+) can have their own, lower chance so a big win plus a
+// bonus game doesn't snowball. Wheels saved before this use the normal chance.
+export const BIG_QUESTION = 400
+export const wheelChance = (wheel, value) =>
+  value >= BIG_QUESTION && wheel.chance_big != null ? wheel.chance_big : wheel.chance
+
 export const defaultWheel = {
   chance: 0.25,
+  chance_big: 0.1,
   slices: [
     { type: 'points', amount: 100 },
     { type: 'double' },

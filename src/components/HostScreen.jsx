@@ -29,6 +29,7 @@ import BuzzList from './BuzzList.jsx'
 import SpotDiffImages from './SpotDiffImages.jsx'
 import TeamSidebar from './TeamSidebar.jsx'
 import { WheelTV } from './Wheel.jsx'
+import { wheelChance } from '../wheel.js'
 
 // A buzz still waiting for the host's verdict (not timed out or judged).
 const waiting = (b) => !b.expired && !b.result
@@ -129,7 +130,7 @@ export default function HostScreen({ code }) {
       run(async () => {
         await judgeAnswer(id, true)
         // Sometimes a correct answer lands the team on the wheel.
-        if (wheelSetup?.slices.length && Math.random() < wheelSetup.chance) {
+        if (wheelSetup?.slices.length && Math.random() < wheelChance(wheelSetup, question?.value)) {
           await startWheel(room.id, teamId)
         }
       })
