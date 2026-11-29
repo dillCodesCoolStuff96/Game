@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { chooseBonus, spinWheel, wheelSteal } from '../storage.js'
+import { DeckStats } from './Wheel.jsx'
 import { teamColor } from '../teamColors.js'
 
 // Phone during the wheel: the spinning team gets the SPIN button (and picks a
@@ -82,7 +83,11 @@ export default function WheelPhone({ state, me, refresh }) {
             onClick={() => act(() => chooseBonus(room.id, i))}
           >
             <strong>{option.name}</strong>
-            {option.played && <span className="muted small">Played</span>}
+            {option.played ? (
+              <span className="muted small">Played</span>
+            ) : (
+              <DeckStats option={option} value={wheel.value} />
+            )}
           </button>
         ))}
       </div>

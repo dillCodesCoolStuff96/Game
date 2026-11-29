@@ -72,6 +72,50 @@ export function WheelGraphic({ slices, rotation = 0, spinning = false }) {
   )
 }
 
+// What a deck is worth to this team, from the points they'd trade to play
+// (same maths as start_bonus / bonus_finish).
+function deckStats(option, value = 0) {
+  if (option.points_per == null) return null
+  const per = Math.max(1, Math.floor(value / 100)) * option.points_per
+  return {
+    per,
+    count: option.count,
+    seconds: option.seconds,
+    breakEven: value > 0 && per > 0 ? Math.ceil(value / per) : null,
+    max: per * option.count,
+  }
+}
+
+export function DeckStats({ option, value, rows = false }) {
+  const stats = deckStats(option, value)
+  if (!stats) return null
+  if (rows) {
+    const list = [
+      ['Per right', `${stats.per} pts`],
+      ['Items', stats.count],
+      ['Time', `${stats.seconds}s`],
+      ...(stats.breakEven != null ? [['Break even', `${stats.breakEven} right`]] : []),
+      ['Max', `${stats.max.toLocaleString()} pts`],
+    ]
+    return (
+      <dl className="deck-stats rows">
+        {list.map(([label, val]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{val}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  return (
+    <small className="deck-stats">
+      {stats.per} pts each · {stats.count} items · {stats.seconds}s
+      {stats.breakEven != null && ` · break even ${stats.breakEven}`} · max {stats.max.toLocaleString()}
+    </small>
+  )
+}
+
 // The bonus game room: every bonus game as a card. Played ones are greyed out;
 // the host can click one for the team.
 function BonusGameRoom({ wheel, onPick }) {
@@ -91,7 +135,7 @@ function BonusGameRoom({ wheel, onPick }) {
                 onClick={() => onPick(i)}
               >
                 <strong>{option.name}</strong>
-                {option.played && <span>Played</span>}
+                {option.played ? <span>Played</span> : <DeckStats option={option} value={wheel.value} rows />}
               </button>
             </li>
           )
@@ -155,7 +199,15 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
     const played = room.bonus_played ?? []
     const options = decks
       .filter((d) => d.items.length > 0)
-      .map((d) => ({ kind: 'deck', id: d.id, name: d.name, played: played.includes(d.id) }))
+      .map((d) => ({
+        kind: 'deck',
+        id: d.id,
+        name: d.name,
+        played: played.includes(d.id),
+        count: d.items.length,
+        points_per: d.points_per,
+        seconds: d.seconds,
+      }))
     run(() => offerBonusChoice(room.id, options))
   }, [wheel.status, decks, room.id, room.bonus_played, run])
 
