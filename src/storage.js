@@ -274,6 +274,7 @@ export async function showQuestion(room, question, teams = []) {
       labels:
         question.allplay.format === 'blanks' ? question.allplay.items.map((item) => item.label) : [],
       seconds: question.allplay.seconds,
+      penalty: Boolean(question.allplay.penalty),
     }
   } else if (question.kind === 'drawing') {
     const prompts = question.allplay?.prompts ?? []

@@ -98,97 +98,138 @@ export default function BoardEditor() {
   )
 }
 
+// All-play answer keys are edited as text: one answer per line, "a/b" to accept
+// either, and "box label = answer" lines for fill-in-the-boxes questions.
+function keyToText(allplay) {
+  const items = allplay?.items ?? []
+  if (allplay?.format === 'blanks') return items.map((i) => `${i.label ?? ''} = ${i.answer}`).join('\n')
+  return items.map((i) => i.answer).join('\n')
+}
+
+function textToKey(format, text) {
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
+  if (format === 'blanks') {
+    return lines.map((line) => {
+      const at = line.indexOf('=')
+      return at === -1
+        ? { label: line, answer: '' }
+        : { label: line.slice(0, at).trim(), answer: line.slice(at + 1).trim() }
+    })
+  }
+  if (format === 'single') return lines.length ? [{ answer: lines.join('/') }] : []
+  return lines.map((answer) => ({ answer }))
+}
+
+const formats = {
+  list: {
+    name: 'Name as many as you can',
+    keyLabel: 'Answer key, one per line (use / for other accepted spellings)',
+    placeholder: 'Dasher\nDancer\nRudolph/Rudolf',
+  },
+  blanks: {
+    name: 'Fill in the boxes',
+    keyLabel: 'One box per line: what the box says = its answer',
+    placeholder: 'Feliz Navidad = José Feliciano\nBlue Christmas = Elvis Presley/Elvis',
+  },
+  single: {
+    name: 'One answer',
+    keyLabel: 'The answer (one per line for other accepted answers)',
+    placeholder: 'Paris',
+  },
+}
+
+function initialMode(question) {
+  if (question.kind === 'drawing') return 'drawing'
+  if (question.kind === 'allplay') return 'allplay'
+  if (question.spotdiff) return 'spotdiff'
+  return 'buzz'
+}
+
 function QuestionForm({ question, category, onDone }) {
+  const isDrawing = question.kind === 'drawing'
+  const isAllPlay = question.kind === 'allplay'
+  const [mode, setMode] = useState(initialMode(question))
   const [prompt, setPrompt] = useState(question.prompt)
   const [answer, setAnswer] = useState(question.answer)
-  const [spotdiff, setSpotdiff] = useState(question.spotdiff)
-  const [drawing, setDrawing] = useState(question.kind === 'drawing')
+  const [spotdiff, setSpotdiff] = useState(question.spotdiff ?? { left: '', right: '', spots: [] })
+  const [drawSeconds, setDrawSeconds] = useState(isDrawing ? (question.allplay?.seconds ?? 180) : 180)
+  const [drawPrompts, setDrawPrompts] = useState(
+    isDrawing ? (question.allplay?.prompts ?? []).join('\n') : '',
+  )
+  const [format, setFormat] = useState(isAllPlay ? (question.allplay?.format ?? 'list') : 'list')
+  const [keyText, setKeyText] = useState(isAllPlay ? keyToText(question.allplay) : '')
+  const [allSeconds, setAllSeconds] = useState(isAllPlay ? (question.allplay?.seconds ?? 60) : 60)
+  const [penalty, setPenalty] = useState(isAllPlay && Boolean(question.allplay?.penalty))
   const [imageUrl, setImageUrl] = useState(question.image_url ?? '')
   const [fuzzy, setFuzzy] = useState(Boolean(question.fuzzy_seconds))
   const [fuzzySeconds, setFuzzySeconds] = useState(question.fuzzy_seconds ?? 20)
-  const [drawSeconds, setDrawSeconds] = useState(question.allplay?.seconds ?? 180)
-  const [drawPrompts, setDrawPrompts] = useState((question.allplay?.prompts ?? []).join('\n'))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (question.kind === 'allplay') {
-    return (
-      <div className="card stack editor-form">
-        <h2>
-          {category} · {question.value} <span className="allplay-badge">All play</span>
-        </h2>
-        <p>{question.prompt}</p>
-        <p className="muted">All-play questions can be edited once the full editor is built.</p>
-        <button type="button" className="secondary" onClick={() => onDone(false)}>
-          Back
-        </button>
-      </div>
-    )
-  }
-
-  async function handleImage(side, file) {
+  async function upload(file, apply) {
     if (!file) return
     setBusy(true)
     setError('')
     try {
-      const url = await uploadQuestionImage(file)
-      setSpotdiff((current) => ({ ...current, [side]: url }))
+      apply(await uploadQuestionImage(file))
     } catch (err) {
       setError(err.message)
     }
     setBusy(false)
   }
 
-  async function handlePicture(file) {
-    if (!file) return
-    setBusy(true)
-    setError('')
-    try {
-      setImageUrl(await uploadQuestionImage(file))
-    } catch (err) {
-      setError(err.message)
+  // The columns saved for the chosen question type.
+  function fields() {
+    const base = { prompt, answer, allplay: null, spotdiff: null, image_url: null, fuzzy_seconds: null }
+    if (mode === 'drawing') {
+      return {
+        ...base,
+        answer: answer || 'Judged by the AI',
+        kind: 'drawing',
+        allplay: {
+          seconds: drawSeconds,
+          prompts: drawPrompts.split('\n').map((line) => line.trim()).filter(Boolean),
+        },
+      }
     }
-    setBusy(false)
+    if (mode === 'spotdiff') return { ...base, kind: 'buzz', spotdiff }
+    if (mode === 'allplay') {
+      return {
+        ...base,
+        kind: 'allplay',
+        image_url: imageUrl || null,
+        allplay: { format, seconds: allSeconds, items: textToKey(format, keyText), penalty },
+      }
+    }
+    return {
+      ...base,
+      kind: 'buzz',
+      image_url: imageUrl || null,
+      fuzzy_seconds: imageUrl && fuzzy ? fuzzySeconds : null,
+    }
   }
 
   async function handleSave(event) {
     event.preventDefault()
-    if (!drawing && spotdiff && !(spotdiff.left && spotdiff.right)) {
-      setError('Add both pictures, or switch back to a normal question.')
+    if (mode === 'spotdiff' && !(spotdiff.left && spotdiff.right)) {
+      setError('Add both pictures, or switch to another question type.')
       return
+    }
+    if (mode === 'allplay') {
+      const items = textToKey(format, keyText)
+      if (!items.length) {
+        setError('Add the answer key.')
+        return
+      }
+      if (format === 'blanks' && items.some((i) => !i.label || !i.answer)) {
+        setError('Every box line needs "what the box says = its answer".')
+        return
+      }
     }
     setBusy(true)
     setError('')
     try {
-      await updateQuestion(
-        question.id,
-        drawing
-          ? {
-              prompt,
-              answer: answer || 'Judged by the AI',
-              kind: 'drawing',
-              allplay: {
-                seconds: drawSeconds,
-                prompts: drawPrompts
-                  .split('\n')
-                  .map((line) => line.trim())
-                  .filter(Boolean),
-              },
-              spotdiff: null,
-              fuzzy_seconds: null,
-            }
-          : spotdiff
-            ? { prompt, answer, kind: 'buzz', allplay: null, spotdiff, fuzzy_seconds: null }
-            : {
-                prompt,
-                answer,
-                kind: 'buzz',
-                allplay: null,
-                spotdiff: null,
-                image_url: imageUrl || null,
-                fuzzy_seconds: imageUrl && fuzzy ? fuzzySeconds : null,
-              },
-      )
+      await updateQuestion(question.id, fields())
       onDone(true)
     } catch (err) {
       setError(err.message)
@@ -196,7 +237,50 @@ function QuestionForm({ question, category, onDone }) {
     }
   }
 
-  const spots = spotdiff?.spots ?? []
+  const spots = spotdiff.spots ?? []
+  const picture = (mode === 'buzz' || mode === 'allplay') && (
+    <div className="field">
+      <span>Picture (optional)</span>
+      {imageUrl && (
+        <div className="editor-picture">
+          <img src={imageUrl} alt="" />
+          <button type="button" className="link danger-link" onClick={() => setImageUrl('')}>
+            Remove picture
+          </button>
+        </div>
+      )}
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        disabled={busy}
+        onChange={(e) => upload(e.target.files[0], setImageUrl)}
+      />
+      {imageUrl && mode === 'buzz' && (
+        <label className="check">
+          <input type="checkbox" checked={fuzzy} onChange={(e) => setFuzzy(e.target.checked)} />
+          <span>
+            Start fuzzy and sharpen over{' '}
+            <input
+              type="number"
+              className="inline-number"
+              min="3"
+              max="120"
+              value={fuzzySeconds}
+              onChange={(e) => setFuzzySeconds(Math.min(120, Math.max(3, Number(e.target.value) || 20)))}
+            />{' '}
+            seconds (only while buzzers are open; pauses while a team answers)
+          </span>
+        </label>
+      )}
+    </div>
+  )
+
+  const promptPlaceholder = {
+    drawing: 'Secret drawing challenge!',
+    spotdiff: 'Spot the 4 differences!',
+    allplay: 'Name all 9 reindeer',
+    buzz: '',
+  }[mode]
 
   return (
     <form className="card stack editor-form" onSubmit={handleSave}>
@@ -205,43 +289,28 @@ function QuestionForm({ question, category, onDone }) {
       </h2>
 
       <div className="segmented">
-        <button
-          type="button"
-          className={!spotdiff && !drawing ? 'selected' : ''}
-          onClick={() => {
-            setSpotdiff(null)
-            setDrawing(false)
-          }}
-        >
-          Buzz-in question
-        </button>
-        <button
-          type="button"
-          className={spotdiff && !drawing ? 'selected' : ''}
-          onClick={() => {
-            setDrawing(false)
-            setSpotdiff((current) => current ?? question.spotdiff ?? { left: '', right: '', spots: [] })
-          }}
-        >
-          Spot the difference
-        </button>
-        <button
-          type="button"
-          className={drawing ? 'selected' : ''}
-          onClick={() => {
-            setSpotdiff(null)
-            setDrawing(true)
-          }}
-        >
-          AI drawing
-        </button>
+        {[
+          ['buzz', 'Buzz-in'],
+          ['spotdiff', 'Spot the difference'],
+          ['allplay', 'All play'],
+          ['drawing', 'AI drawing'],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={mode === key ? 'selected' : ''}
+            onClick={() => setMode(key)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <label className="field">
         <span>
-          {drawing
+          {mode === 'drawing'
             ? 'Title on the TV (or the one prompt for everyone)'
-            : spotdiff
+            : mode === 'spotdiff'
               ? 'Text shown above the pictures'
               : 'Question'}
         </span>
@@ -249,46 +318,90 @@ function QuestionForm({ question, category, onDone }) {
           rows={2}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder={
-            drawing ? 'Secret drawing challenge!' : spotdiff ? 'Spot the 4 differences!' : ''
-          }
+          placeholder={promptPlaceholder}
           required
         />
       </label>
 
-      {drawing && (
-        <label className="field">
-          <span>Secret prompts, one per line (each team gets a different one)</span>
-          <textarea
-            rows={5}
-            value={drawPrompts}
-            onChange={(e) => setDrawPrompts(e.target.value)}
-            placeholder={'Santa on summer vacation\nA reindeer at the gym\nThe Grinch doing his taxes'}
-          />
-          <span className="muted small">
-            Leave empty to give every team the title above as their prompt.
-          </span>
-        </label>
+      {mode === 'allplay' && (
+        <>
+          <div className="field">
+            <span>Format</span>
+            <div className="segmented">
+              {Object.entries(formats).map(([key, f]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={format === key ? 'selected' : ''}
+                  onClick={() => setFormat(key)}
+                >
+                  {f.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="field">
+            <span>{formats[format].keyLabel}</span>
+            <textarea
+              rows={format === 'single' ? 2 : 8}
+              value={keyText}
+              onChange={(e) => setKeyText(e.target.value)}
+              placeholder={formats[format].placeholder}
+            />
+            <span className="muted small">
+              The TV suggests ✓/✗ from this key; you can still tap any answer to change it.
+            </span>
+          </label>
+          <label className="field">
+            <span>Answering time (seconds)</span>
+            <input
+              type="number"
+              min="10"
+              max="600"
+              step="10"
+              value={allSeconds}
+              onChange={(e) => setAllSeconds(Number(e.target.value))}
+            />
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={penalty} onChange={(e) => setPenalty(e.target.checked)} />
+            <span>Wrong answers count −1 (+1 for each right, −1 for each wrong; best total wins)</span>
+          </label>
+        </>
       )}
 
-      {drawing && (
-        <label className="field">
-          <span>Drawing time (seconds)</span>
-          <input
-            type="number"
-            min="30"
-            max="600"
-            step="30"
-            value={drawSeconds}
-            onChange={(e) => setDrawSeconds(Number(e.target.value))}
-          />
-          <span className="muted small">
-            Teams photograph their paper drawing; the AI judge scores them and the best wins.
-          </span>
-        </label>
+      {mode === 'drawing' && (
+        <>
+          <label className="field">
+            <span>Secret prompts, one per line (each team gets a different one)</span>
+            <textarea
+              rows={5}
+              value={drawPrompts}
+              onChange={(e) => setDrawPrompts(e.target.value)}
+              placeholder={'Santa on summer vacation\nA reindeer at the gym\nThe Grinch doing his taxes'}
+            />
+            <span className="muted small">
+              Leave empty to give every team the title above as their prompt.
+            </span>
+          </label>
+          <label className="field">
+            <span>Drawing time (seconds)</span>
+            <input
+              type="number"
+              min="30"
+              max="600"
+              step="30"
+              value={drawSeconds}
+              onChange={(e) => setDrawSeconds(Number(e.target.value))}
+            />
+            <span className="muted small">
+              Teams photograph their paper drawing; the AI judge scores them and the best wins.
+            </span>
+          </label>
+        </>
       )}
 
-      {spotdiff && !drawing && (
+      {mode === 'spotdiff' && (
         <>
           <div className="editor-uploads">
             {[
@@ -301,7 +414,9 @@ function QuestionForm({ question, category, onDone }) {
                   type="file"
                   accept="image/png,image/jpeg,image/webp,image/gif"
                   disabled={busy}
-                  onChange={(e) => handleImage(side, e.target.files[0])}
+                  onChange={(e) =>
+                    upload(e.target.files[0], (url) => setSpotdiff((current) => ({ ...current, [side]: url })))
+                  }
                 />
               </label>
             ))}
@@ -314,55 +429,23 @@ function QuestionForm({ question, category, onDone }) {
             spotdiff={spotdiff}
             onAddSpot={(spot) => setSpotdiff((current) => ({ ...current, spots: [...spots, spot] }))}
             onRemoveSpot={(index) =>
-              setSpotdiff((current) => ({
-                ...current,
-                spots: spots.filter((_, i) => i !== index),
-              }))
+              setSpotdiff((current) => ({ ...current, spots: spots.filter((_, i) => i !== index) }))
             }
           />
         </>
       )}
 
-      {!drawing && !spotdiff && (
-        <div className="field">
-          <span>Picture (optional)</span>
-          {imageUrl && (
-            <div className="editor-picture">
-              <img src={imageUrl} alt="" />
-              <button type="button" className="link danger-link" onClick={() => setImageUrl('')}>
-                Remove picture
-              </button>
-            </div>
-          )}
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            disabled={busy}
-            onChange={(e) => handlePicture(e.target.files[0])}
-          />
-          {imageUrl && (
-            <label className="check">
-              <input type="checkbox" checked={fuzzy} onChange={(e) => setFuzzy(e.target.checked)} />
-              <span>
-                Start fuzzy and sharpen over{' '}
-                <input
-                  type="number"
-                  className="inline-number"
-                  min="3"
-                  max="120"
-                  value={fuzzySeconds}
-                  onChange={(e) => setFuzzySeconds(Math.min(120, Math.max(3, Number(e.target.value) || 20)))}
-                />{' '}
-                seconds (only while buzzers are open; pauses while a team answers)
-              </span>
-            </label>
-          )}
-        </div>
-      )}
+      {picture}
 
-      {!drawing && (
+      {mode !== 'drawing' && (
         <label className="field">
-          <span>{spotdiff ? 'The differences (shown on your admin phone)' : 'Answer'}</span>
+          <span>
+            {mode === 'spotdiff'
+              ? 'The differences (shown on your admin phone)'
+              : mode === 'allplay'
+                ? 'Answer shown on the TV afterwards (and on your admin phone)'
+                : 'Answer'}
+          </span>
           <textarea rows={2} value={answer} onChange={(e) => setAnswer(e.target.value)} required />
         </label>
       )}

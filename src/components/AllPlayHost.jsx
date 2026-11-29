@@ -26,7 +26,8 @@ export default function AllPlayHost({ question, state, run, controls }) {
   // The host's ticks override the suggestions from the answer key.
   const suggestions = useMemo(() => suggestVerdicts(allplay, answers), [allplay, answers])
   const filled = answers.filter((a) => a.text.trim())
-  const { counts, winners } = tally(teams, filled, suggestions)
+  const penalty = Boolean(allplay.penalty)
+  const { counts, winners } = tally(teams, filled, suggestions, penalty)
   const [overrides, setOverrides] = useState(new Map())
   const judged = (answer) =>
     overrides.has(answer.id) ? overrides.get(answer.id) : verdict(answer, suggestions)
@@ -34,6 +35,7 @@ export default function AllPlayHost({ question, state, run, controls }) {
     teams,
     filled.map((a) => ({ ...a, correct: judged(a) })),
     suggestions,
+    penalty,
   )
 
   // Alarm when the countdown hits zero.
@@ -113,7 +115,10 @@ export default function AllPlayHost({ question, state, run, controls }) {
 
         {(stage === 'ready' || stage === 'answering') && (
           <>
-            <p className="muted">{formatHelp[allplay.format]} on your phones</p>
+            <p className="muted">
+              {formatHelp[allplay.format]} on your phones
+              {penalty && <strong className="penalty-note"> · +1 right, −1 wrong!</strong>}
+            </p>
             {allplay.format === 'blanks' && (
               <ol className="allplay-labels">
                 {allplay.items.map((item, i) => (
@@ -182,7 +187,9 @@ export default function AllPlayHost({ question, state, run, controls }) {
         )}
         {stage === 'locked' && (
           <>
-            <span className="muted small">Tap answers to mark ✓ / ✗</span>
+            <span className="muted small">
+              Tap answers to mark ✓ / ✗{penalty ? ' · scores are right minus wrong' : ''}
+            </span>
             <button type="button" className="primary big" onClick={award}>
               {graded.winners.length
                 ? awardLabel

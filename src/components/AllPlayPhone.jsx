@@ -41,6 +41,7 @@ export default function AllPlayPhone({ state, me, refresh }) {
 
       <p className="allplay-badge">All play</p>
       <p className="allplay-phone-prompt">{allplay.prompt}</p>
+      {allplay.penalty && <p className="caption penalty-note">+1 for each right answer, −1 for each wrong one</p>}
 
       {stage === 'ready' && <p className="caption">Get ready — answers open soon</p>}
       {stage === 'answering' && (

@@ -45,13 +45,15 @@ export function verdict(answer, suggestions) {
   return answer.correct ?? suggestions.get(answer.id) ?? false
 }
 
-// Correct answers per team, and the team(s) with the most (none if nobody scored).
-export function tally(teams, answers, suggestions) {
+// Each team's score and the team(s) with the best (none if nobody scored above 0).
+// Normally a score is the number of right answers; with `penalty` each wrong
+// answer also takes one away (+1 right, -1 wrong).
+export function tally(teams, answers, suggestions, penalty = false) {
   const counts = new Map(teams.map((t) => [t.id, 0]))
   for (const answer of answers) {
-    if (answer.text.trim() && verdict(answer, suggestions)) {
-      counts.set(answer.team_id, (counts.get(answer.team_id) ?? 0) + 1)
-    }
+    if (!answer.text.trim()) continue
+    const change = verdict(answer, suggestions) ? 1 : penalty ? -1 : 0
+    counts.set(answer.team_id, (counts.get(answer.team_id) ?? 0) + change)
   }
   const best = Math.max(0, ...counts.values())
   const winners = best > 0 ? teams.filter((t) => counts.get(t.id) === best) : []
