@@ -82,7 +82,7 @@ begin
       v_result := 'Bonus room!';
     when 'shots' then
       v_status := 'shots';
-      v_result := format('Shots! +%s for every shot or shotgun 🍻', v_amount);
+      v_result := format('+%s per shot or shotgun', v_amount);
     else
       v_result := 'Nothing happens';
   end case;
@@ -134,8 +134,8 @@ begin
   set wheel = wheel || jsonb_build_object(
     'status', 'done',
     'result', case
-      when p_count = 0 then 'No shots? Boo! 👎'
-      else format('%s %s! +%s points 🍻', p_count, case when p_count = 1 then 'drink' else 'drinks' end, v_points)
+      when p_count = 0 then 'No drinks, no points'
+      else format('%s %s: +%s points', p_count, case when p_count = 1 then 'drink' else 'drinks' end, v_points)
     end
   )
   where id = p_room_id;
