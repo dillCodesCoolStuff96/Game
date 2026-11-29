@@ -77,11 +77,12 @@ export default function WheelPhone({ state, me, refresh }) {
           <button
             key={i}
             type="button"
-            className="team-choice"
-            disabled={busy}
+            className={`team-choice ${option.played ? 'played' : ''}`}
+            disabled={busy || option.played}
             onClick={() => act(() => chooseBonus(room.id, i))}
           >
             <strong>{option.name}</strong>
+            {option.played && <span className="muted small">Played</span>}
           </button>
         ))}
       </div>

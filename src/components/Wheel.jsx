@@ -72,6 +72,35 @@ export function WheelGraphic({ slices, rotation = 0, spinning = false }) {
   )
 }
 
+// The bonus game room: every bonus game as a card. Played ones are greyed out;
+// the host can click one for the team.
+function BonusGameRoom({ wheel, onPick }) {
+  const options = wheel.options ?? []
+  return (
+    <div className="bonus-game-room">
+      <h2>Bonus game!</h2>
+      <ul>
+        {options.map((option, i) => {
+          const chosen = wheel.status === 'chosen' && wheel.choice === i
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                className={`bonus-game-card ${option.played ? 'played' : ''} ${chosen ? 'chosen' : ''}`}
+                disabled={option.played || wheel.status !== 'pick'}
+                onClick={() => onPick(i)}
+              >
+                <strong>{option.name}</strong>
+                {option.played && <span>Played</span>}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
 // How far to turn so slice `index` stops under the pointer, after a few full turns.
 function landingRotation(index, count) {
   const step = 360 / count
@@ -109,6 +138,7 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
   }, [wheel.status])
 
   const finished = wheel.status === 'done' || wheel.status === 'bonus_room'
+  const picking = ['bonus', 'pick', 'chosen'].includes(wheel.status)
   // The Bonus room slice goes straight into the room on Continue.
   const finish = () =>
     run(async () => {
@@ -122,11 +152,12 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
   useEffect(() => {
     if (wheel.status !== 'bonus' || offered.current) return
     offered.current = true
+    const played = room.bonus_played ?? []
     const options = decks
       .filter((d) => d.items.length > 0)
-      .map((d) => ({ kind: 'deck', id: d.id, name: `${d.name} — rapid fire` }))
+      .map((d) => ({ kind: 'deck', id: d.id, name: d.name, played: played.includes(d.id) }))
     run(() => offerBonusChoice(room.id, options))
-  }, [wheel.status, decks, room.id, run])
+  }, [wheel.status, decks, room.id, room.bonus_played, run])
 
   // Once picked, start that game and close the wheel.
   const started = useRef(false)
@@ -168,7 +199,11 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
         <span>WHEEL!</span> {team?.name}
       </p>
 
-      <WheelGraphic slices={slices} rotation={rotation} spinning={wheel.status === 'spinning'} />
+      {picking ? (
+        <BonusGameRoom wheel={wheel} onPick={(i) => run(() => chooseBonus(room.id, i))} />
+      ) : (
+        <WheelGraphic slices={slices} rotation={rotation} spinning={wheel.status === 'spinning'} />
+      )}
 
       <div className="wheel-status">
         {wheel.status === 'ready' && <p>Spin it on your phone!</p>}
@@ -189,12 +224,7 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
             </button>
           </div>
         )}
-        {['bonus', 'pick', 'chosen'].includes(wheel.status) && (
-          <>
-            <p className="wheel-result">Bonus game!</p>
-            <p>Pick one on your phone</p>
-          </>
-        )}
+        {picking && <p>Pick one on your phone</p>}
       </div>
 
       <div className="host-controls">
@@ -216,17 +246,6 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
                 Steal from {t.name}
               </button>
             ))}
-        {wheel.status === 'pick' &&
-          wheel.options.map((option, i) => (
-            <button
-              key={i}
-              type="button"
-              className="secondary"
-              onClick={() => run(() => chooseBonus(room.id, i))}
-            >
-              {option.name}
-            </button>
-          ))}
         {wheel.status === 'shots' && (
           <button type="button" className="primary big" onClick={awardDrinks}>
             Award {drinks * wheel.amount} (Enter)

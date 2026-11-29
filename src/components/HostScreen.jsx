@@ -381,7 +381,7 @@ export default function HostScreen({ code }) {
           <WheelTV
             room={room}
             teams={teams}
-            slices={wheelSetup.slices}
+            slices={room.wheel.slices ?? wheelSetup.slices}
             decks={bonusDecks}
             run={run}
           />
