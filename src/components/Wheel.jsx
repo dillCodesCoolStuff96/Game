@@ -8,6 +8,7 @@ import {
   spinWheel,
   startBonus,
   startMatch3,
+  wheelShots,
   wheelSteal,
 } from '../storage.js'
 import { teamColor } from '../teamColors.js'
@@ -139,8 +140,20 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
     })
   }, [wheel.status, wheel.choice, wheel.options, wheel.team_id, room.id, run])
 
+  // Shots slice: the host counts drinks as the team knocks them back.
+  const [drinks, setDrinks] = useState(0)
+  const awardDrinks = () => run(() => wheelShots(room.id, drinks))
+
   useEffect(() => {
     function onKey(event) {
+      if (wheel.status === 'shots') {
+        if (['ArrowUp', 'ArrowRight', '+', '='].includes(event.key)) setDrinks((d) => Math.min(d + 1, 50))
+        else if (['ArrowDown', 'ArrowLeft', '-'].includes(event.key)) setDrinks((d) => Math.max(d - 1, 0))
+        else if (event.key === 'Enter') awardDrinks()
+        else return
+        event.preventDefault()
+        return
+      }
       if (!finished || !['Escape', 'Enter'].includes(event.key)) return
       event.preventDefault()
       finish()
@@ -160,7 +173,22 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
       <div className="wheel-status">
         {wheel.status === 'ready' && <p>Spin it on your phone!</p>}
         {wheel.status === 'spinning' && <p>Spinning…</p>}
-        {(wheel.status === 'choose' || finished) && <p className="wheel-result">{wheel.result}</p>}
+        {(wheel.status === 'choose' || wheel.status === 'shots' || finished) && (
+          <p className="wheel-result">{wheel.result}</p>
+        )}
+        {wheel.status === 'shots' && (
+          <div className="shot-counter">
+            <button type="button" className="secondary" aria-label="One less" onClick={() => setDrinks((d) => Math.max(d - 1, 0))}>
+              −
+            </button>
+            <p>
+              <strong>{drinks}</strong> {drinks === 1 ? 'drink' : 'drinks'} = <strong>+{drinks * wheel.amount}</strong>
+            </p>
+            <button type="button" className="secondary" aria-label="One more" onClick={() => setDrinks((d) => Math.min(d + 1, 50))}>
+              +
+            </button>
+          </div>
+        )}
         {['bonus', 'pick', 'chosen'].includes(wheel.status) && (
           <>
             <p className="wheel-result">Bonus game!</p>
@@ -199,6 +227,11 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
               {option.name}
             </button>
           ))}
+        {wheel.status === 'shots' && (
+          <button type="button" className="primary big" onClick={awardDrinks}>
+            Award {drinks * wheel.amount} (Enter)
+          </button>
+        )}
         {finished && (
           <button type="button" className="primary big" onClick={finish}>
             {wheel.status === 'bonus_room' ? 'Enter the bonus room' : 'Continue'} (Enter)

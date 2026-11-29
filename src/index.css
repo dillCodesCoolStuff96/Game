@@ -1283,6 +1283,29 @@ input[type='file'] {
   font-weight: 700;
 }
 
+.shot-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.shot-counter p {
+  font-size: clamp(1.6rem, 3vw, 3rem);
+}
+
+.shot-counter strong {
+  color: var(--accent);
+}
+
+.shot-counter button {
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 2rem;
+  padding: 0;
+}
+
 .wheel-result {
   font-size: clamp(1.8rem, 4vw, 4rem);
   font-weight: 900;

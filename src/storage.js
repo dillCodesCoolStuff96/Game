@@ -439,6 +439,11 @@ export async function wheelSteal(roomId, targetTeamId) {
   unwrap(await supabase.rpc('wheel_steal', { p_room_id: roomId, p_target_team_id: targetTeamId }))
 }
 
+// After a Shots slice: the team drank `count` shots / shotguns.
+export async function wheelShots(roomId, count) {
+  unwrap(await supabase.rpc('wheel_shots', { p_room_id: roomId, p_count: count }))
+}
+
 export async function closeWheel(roomId) {
   unwrap(await supabase.rpc('close_wheel', { p_room_id: roomId }))
 }

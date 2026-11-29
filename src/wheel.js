@@ -9,6 +9,7 @@ export const sliceTypes = {
   lose_half: { name: 'Lose half', label: () => 'Lose half' },
   bonus: { name: 'Bonus game', label: () => 'Bonus game' },
   bonus_room: { name: 'Bonus room', label: () => 'Bonus room' },
+  shots: { name: 'Shots (per drink)', hasAmount: true, label: (s) => `🍻 ${s.amount}/shot` },
 }
 
 export const sliceLabel = (slice) => sliceTypes[slice.type]?.label(slice) ?? '?'
@@ -23,6 +24,7 @@ const sliceColors = {
   lose_half: ['#7f1d1d', '#7f1d1d'],
   bonus: ['#0891b2', '#0891b2'],
   bonus_room: ['#db2777', '#db2777'],
+  shots: ['#ea580c', '#ea580c'],
 }
 
 export function sliceColor(slice, index) {

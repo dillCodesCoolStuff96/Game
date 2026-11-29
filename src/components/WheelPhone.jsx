@@ -92,6 +92,12 @@ export default function WheelPhone({ state, me, refresh }) {
         {mine ? 'Bonus game!' : `${spinner?.name} is picking a bonus game…`}
       </p>
     )
+  } else if (wheel.status === 'shots') {
+    body = (
+      <p className="caption wheel-result">
+        {mine ? `Drink up! +${wheel.amount} for every shot or shotgun 🍻` : `${spinner?.name} is drinking for points! 🍻`}
+      </p>
+    )
   } else if (wheel.status === 'choose') {
     body = <p className="caption">{spinner?.name} is choosing who to steal from…</p>
   } else {
