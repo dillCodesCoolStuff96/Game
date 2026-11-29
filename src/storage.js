@@ -276,6 +276,15 @@ export async function showQuestion(room, question, teams = []) {
       seconds: question.allplay.seconds,
       penalty: Boolean(question.allplay.penalty),
     }
+    // Put-in-order questions: every answer is shown, shuffled, for teams to place.
+    if (question.allplay.order) {
+      allplay.order = true
+      allplay.bank = question.allplay.items
+        .map((item) => item.answer.split('/')[0].trim())
+        .map((name) => [Math.random(), name])
+        .sort((a, b) => a[0] - b[0])
+        .map(([, name]) => name)
+    }
   } else if (question.kind === 'drawing') {
     const prompts = question.allplay?.prompts ?? []
     allplay = {

@@ -1804,3 +1804,82 @@ input[type='file'] {
 .penalty-note {
   color: #f87171;
 }
+
+/* Put-in-order all-play: a bank of names and numbered boxes to place them in. */
+.order-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-bank.tv li {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: clamp(1rem, 1.6vw, 1.6rem);
+  font-weight: 700;
+}
+
+.order-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: inherit;
+  font-weight: 700;
+}
+
+.order-chip.picked {
+  border-color: var(--team, var(--accent));
+  background: var(--team, var(--accent));
+  color: #fff;
+}
+
+.order-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+}
+
+.order-slot.filled {
+  border-style: solid;
+  background: var(--surface-2);
+  color: inherit;
+}
+
+.order-slot.target {
+  border-color: var(--team, var(--accent));
+}
+
+.order-label {
+  min-width: 3.5em;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.order-name {
+  flex: 1;
+  font-weight: 700;
+}

@@ -102,13 +102,13 @@ export default function BoardEditor() {
 // either, and "box label = answer" lines for fill-in-the-boxes questions.
 function keyToText(allplay) {
   const items = allplay?.items ?? []
-  if (allplay?.format === 'blanks') return items.map((i) => `${i.label ?? ''} = ${i.answer}`).join('\n')
+  if (allplay?.format === 'blanks' || allplay?.format === 'order') return items.map((i) => `${i.label ?? ''} = ${i.answer}`).join('\n')
   return items.map((i) => i.answer).join('\n')
 }
 
 function textToKey(format, text) {
   const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
-  if (format === 'blanks') {
+  if (format === 'blanks' || format === 'order') {
     return lines.map((line) => {
       const at = line.indexOf('=')
       return at === -1
@@ -125,6 +125,11 @@ const formats = {
     name: 'Name as many as you can',
     keyLabel: 'Answer key, one per line (use / for other accepted spellings)',
     placeholder: 'Dasher\nDancer\nRudolph/Rudolf',
+  },
+  order: {
+    name: 'Put in order',
+    keyLabel: 'One box per line, in the right order: box label = answer (same label twice = either order)',
+    placeholder: '2024 = UCLA\n2024 = USC\n2014 = Maryland\n2014 = Rutgers\n2011 = Nebraska',
   },
   blanks: {
     name: 'Fill in the boxes',
@@ -156,8 +161,12 @@ function QuestionForm({ question, category, onDone }) {
   const [drawPrompts, setDrawPrompts] = useState(
     isDrawing ? (question.allplay?.prompts ?? []).join('\n') : '',
   )
-  const [format, setFormat] = useState(isAllPlay ? (question.allplay?.format ?? 'list') : 'list')
-  const [keyText, setKeyText] = useState(isAllPlay ? keyToText(question.allplay) : '')
+  const [format, setFormat] = useState(
+    isAllPlay ? (question.allplay?.order ? 'order' : (question.allplay?.format ?? 'list')) : 'list',
+  )
+  const [keyText, setKeyText] = useState(
+    isAllPlay ? keyToText({ ...question.allplay, format: question.allplay?.order ? 'order' : question.allplay?.format }) : '',
+  )
   const [allSeconds, setAllSeconds] = useState(isAllPlay ? (question.allplay?.seconds ?? 60) : 60)
   const [penalty, setPenalty] = useState(isAllPlay && Boolean(question.allplay?.penalty))
   const [imageUrl, setImageUrl] = useState(question.image_url ?? '')
@@ -198,7 +207,14 @@ function QuestionForm({ question, category, onDone }) {
         ...base,
         kind: 'allplay',
         image_url: imageUrl || null,
-        allplay: { format, seconds: allSeconds, items: textToKey(format, keyText), penalty },
+        // Put-in-order is fill-in-the-boxes with a bank of names to place.
+        allplay: {
+          format: format === 'order' ? 'blanks' : format,
+          ...(format === 'order' && { order: true }),
+          seconds: allSeconds,
+          items: textToKey(format, keyText),
+          penalty,
+        },
       }
     }
     return {
@@ -221,7 +237,7 @@ function QuestionForm({ question, category, onDone }) {
         setError('Add the answer key.')
         return
       }
-      if (format === 'blanks' && items.some((i) => !i.label || !i.answer)) {
+      if ((format === 'blanks' || format === 'order') && items.some((i) => !i.label || !i.answer)) {
         setError('Every box line needs "what the box says = its answer".')
         return
       }

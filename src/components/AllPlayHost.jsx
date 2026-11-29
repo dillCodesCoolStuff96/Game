@@ -116,10 +116,17 @@ export default function AllPlayHost({ question, state, run, controls }) {
         {(stage === 'ready' || stage === 'answering') && (
           <>
             <p className="muted">
-              {formatHelp[allplay.format]} on your phones
+              {allplay.order ? 'Put them in order' : formatHelp[allplay.format]} on your phones
               {penalty && <strong className="penalty-note"> · +1 right, −1 wrong!</strong>}
             </p>
-            {allplay.format === 'blanks' && (
+            {allplay.order && (
+              <ul className="order-bank tv">
+                {(room.allplay?.bank ?? []).map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            )}
+            {allplay.format === 'blanks' && !allplay.order && (
               <ol className="allplay-labels">
                 {allplay.items.map((item, i) => (
                   <li key={i}>{item.label}</li>

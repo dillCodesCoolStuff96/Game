@@ -64,6 +64,8 @@ export default function AllPlayPhone({ state, me, refresh }) {
       {stage !== 'ready' &&
         (allplay.format === 'list' ? (
           <ListSheet room={room} answers={ours} editable={editable} save={save} />
+        ) : allplay.order ? (
+          <OrderSheet room={room} answers={ours} editable={editable} save={save} />
         ) : (
           <BoxSheet room={room} answers={ours} editable={editable} save={save} />
         ))}
@@ -129,6 +131,87 @@ function ListSheet({ room, answers, editable, save }) {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+// Put in order: tap a name from the bank, then tap a box to put it there.
+// Tapping a filled box picks its name back up (to move it somewhere else).
+function OrderSheet({ room, answers, editable, save }) {
+  const { labels, bank } = room.allplay
+  const [picked, setPicked] = useState(null)
+  // Placements show straight away; once the server's copy of the answers
+  // changes, it takes over again.
+  const [local, setLocal] = useState({ base: answers, slots: {} })
+  const overrides = local.base === answers ? local.slots : {}
+
+  const placed = (slot) =>
+    slot in overrides ? overrides[slot] : (answers.find((a) => a.slot === slot)?.text ?? '')
+  const used = new Set(labels.map((_, slot) => placed(slot)).filter(Boolean))
+  const free = bank.filter((name) => !used.has(name) && name !== picked)
+
+  function put(slot, text) {
+    setLocal((l) => ({ base: answers, slots: { ...(l.base === answers ? l.slots : {}), [slot]: text } }))
+    save(() => setAllPlayAnswer(room.id, slot, text))
+  }
+
+  function tapSlot(slot) {
+    if (!editable) return
+    const current = placed(slot)
+    if (picked) {
+      put(slot, picked)
+      setPicked(current || null) // whatever was there goes back in your hand
+    } else if (current) {
+      put(slot, '')
+      setPicked(current)
+    }
+  }
+
+  return (
+    <div className="allplay-sheet">
+      {editable && (
+        <>
+          <p className="muted small">
+            {picked ? `Now tap a box for ${picked}` : 'Tap a name, then tap the box it goes in'}
+          </p>
+          <ul className="order-bank">
+            {picked && (
+              <li>
+                <button type="button" className="order-chip picked" onClick={() => setPicked(null)}>
+                  {picked}
+                </button>
+              </li>
+            )}
+            {free.map((name) => (
+              <li key={name}>
+                <button type="button" className="order-chip" onClick={() => setPicked(name)}>
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <ol className="order-slots">
+        {labels.map((label, slot) => {
+          const name = placed(slot)
+          const answer = answers.find((a) => a.slot === slot)
+          return (
+            <li key={slot}>
+              <button
+                type="button"
+                className={`order-slot ${name ? 'filled' : ''} ${picked ? 'target' : ''}`}
+                disabled={!editable}
+                onClick={() => tapSlot(slot)}
+              >
+                <span className="order-label">{label}</span>
+                <span className="order-name">{name || '—'}</span>
+                {answer?.text && <Mark answer={answer} />}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

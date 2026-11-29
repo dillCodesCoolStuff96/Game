@@ -32,6 +32,16 @@ export function suggestVerdicts(allplay, answers) {
       )
       if (index !== -1) used.add(index)
       verdicts.set(answer.id, index !== -1)
+    } else if (allplay.order) {
+      // e.g. two teams that joined in 2014 can go in either 2014 box.
+      const used = usedByTeam.get(answer.team_id) ?? new Set()
+      usedByTeam.set(answer.team_id, used)
+      const label = allplay.items[answer.slot]?.label
+      const index = allplay.items.findIndex(
+        (item, i) => item.label === label && !used.has(i) && matches(answer.text, item.answer),
+      )
+      if (index !== -1) used.add(index)
+      verdicts.set(answer.id, index !== -1)
     } else {
       const item = allplay.items[answer.slot]
       verdicts.set(answer.id, Boolean(item) && matches(answer.text, item.answer))
