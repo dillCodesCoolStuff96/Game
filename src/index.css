@@ -611,9 +611,12 @@ button:disabled {
   color: var(--muted);
 }
 
+/* Question pictures fill a fixed height, so small pictures scale up too. */
 .question-image {
+  height: 48vh;
+  width: auto;
   max-width: 100%;
-  max-height: 45vh;
+  object-fit: contain;
   border-radius: var(--radius);
 }
 
