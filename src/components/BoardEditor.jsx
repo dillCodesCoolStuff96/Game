@@ -103,6 +103,9 @@ function QuestionForm({ question, category, onDone }) {
   const [answer, setAnswer] = useState(question.answer)
   const [spotdiff, setSpotdiff] = useState(question.spotdiff)
   const [drawing, setDrawing] = useState(question.kind === 'drawing')
+  const [imageUrl, setImageUrl] = useState(question.image_url ?? '')
+  const [fuzzy, setFuzzy] = useState(Boolean(question.fuzzy_seconds))
+  const [fuzzySeconds, setFuzzySeconds] = useState(question.fuzzy_seconds ?? 20)
   const [drawSeconds, setDrawSeconds] = useState(question.allplay?.seconds ?? 180)
   const [drawPrompts, setDrawPrompts] = useState((question.allplay?.prompts ?? []).join('\n'))
   const [busy, setBusy] = useState(false)
@@ -136,6 +139,18 @@ function QuestionForm({ question, category, onDone }) {
     setBusy(false)
   }
 
+  async function handlePicture(file) {
+    if (!file) return
+    setBusy(true)
+    setError('')
+    try {
+      setImageUrl(await uploadQuestionImage(file))
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+  }
+
   async function handleSave(event) {
     event.preventDefault()
     if (!drawing && spotdiff && !(spotdiff.left && spotdiff.right)) {
@@ -160,8 +175,19 @@ function QuestionForm({ question, category, onDone }) {
                   .filter(Boolean),
               },
               spotdiff: null,
+              fuzzy_seconds: null,
             }
-          : { prompt, answer, kind: 'buzz', allplay: null, spotdiff },
+          : spotdiff
+            ? { prompt, answer, kind: 'buzz', allplay: null, spotdiff, fuzzy_seconds: null }
+            : {
+                prompt,
+                answer,
+                kind: 'buzz',
+                allplay: null,
+                spotdiff: null,
+                image_url: imageUrl || null,
+                fuzzy_seconds: imageUrl && fuzzy ? fuzzySeconds : null,
+              },
       )
       onDone(true)
     } catch (err) {
@@ -295,6 +321,43 @@ function QuestionForm({ question, category, onDone }) {
             }
           />
         </>
+      )}
+
+      {!drawing && !spotdiff && (
+        <div className="field">
+          <span>Picture (optional)</span>
+          {imageUrl && (
+            <div className="editor-picture">
+              <img src={imageUrl} alt="" />
+              <button type="button" className="link danger-link" onClick={() => setImageUrl('')}>
+                Remove picture
+              </button>
+            </div>
+          )}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            disabled={busy}
+            onChange={(e) => handlePicture(e.target.files[0])}
+          />
+          {imageUrl && (
+            <label className="check">
+              <input type="checkbox" checked={fuzzy} onChange={(e) => setFuzzy(e.target.checked)} />
+              <span>
+                Start fuzzy and sharpen over{' '}
+                <input
+                  type="number"
+                  className="inline-number"
+                  min="3"
+                  max="120"
+                  value={fuzzySeconds}
+                  onChange={(e) => setFuzzySeconds(Math.min(120, Math.max(3, Number(e.target.value) || 20)))}
+                />{' '}
+                seconds (only while buzzers are open; pauses while a team answers)
+              </span>
+            </label>
+          )}
+        </div>
       )}
 
       {!drawing && (

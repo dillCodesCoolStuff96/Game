@@ -252,7 +252,7 @@ export async function loadBoard(boardId) {
   const categories = unwrap(
     await supabase
       .from('categories')
-      .select('id, name, position, questions(id, value, prompt, answer, image_url, kind, allplay, spotdiff)')
+      .select('id, name, position, questions(id, value, prompt, answer, image_url, kind, allplay, spotdiff, fuzzy_seconds)')
       .eq('board_id', boardId)
       .order('position'),
   )

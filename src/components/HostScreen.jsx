@@ -393,6 +393,34 @@ export default function HostScreen({ code }) {
   )
 }
 
+// A picture that starts very blurred and gets clearer while `running`.
+function FuzzyPicture({ src, seconds, running, clear }) {
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    if (!running || clear) return
+    let last = performance.now()
+    const id = setInterval(() => {
+      const now = performance.now()
+      setElapsed((e) => Math.min(seconds, e + (now - last) / 1000))
+      last = now
+    }, 100)
+    return () => clearInterval(id)
+  }, [running, clear, seconds])
+  const left = clear ? 0 : 1 - elapsed / seconds
+  // Eases out: very fuzzy for a while, then the last details snap in.
+  const blur = 48 * left ** 1.6
+  return (
+    <div className="fuzzy-frame">
+      <img
+        className="question-image"
+        src={src}
+        alt=""
+        style={{ filter: `blur(${blur.toFixed(1)}px)`, transform: `scale(${1 + 0.08 * left})` }}
+      />
+    </div>
+  )
+}
+
 function QuestionView({ question, phase, state, timer }) {
   const { room, buzzes } = state
   const winner = buzzes.find((b) => b.result === 'correct')
@@ -406,6 +434,15 @@ function QuestionView({ question, phase, state, timer }) {
       <p className={`question-prompt ${phase === 'answer' ? 'small' : ''}`}>{question.prompt}</p>
       {question.spotdiff ? (
         <SpotDiffImages spotdiff={question.spotdiff} reveal={phase === 'answer'} />
+      ) : question.image_url && question.fuzzy_seconds ? (
+        <FuzzyPicture
+          key={question.id}
+          src={question.image_url}
+          seconds={question.fuzzy_seconds}
+          // Sharpens only while buzzers are open and nobody is answering.
+          running={room.buzz_open && !buzzes.some(waiting)}
+          clear={phase === 'answer'}
+        />
       ) : (
         question.image_url && <img className="question-image" src={question.image_url} alt="" />
       )}

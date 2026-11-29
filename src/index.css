@@ -617,6 +617,44 @@ button:disabled {
   border-radius: var(--radius);
 }
 
+/* Fuzzy picture questions: the blur stays inside the picture's frame. */
+.fuzzy-frame {
+  overflow: hidden;
+  max-width: 100%;
+  border-radius: var(--radius);
+  line-height: 0;
+}
+
+.fuzzy-frame .question-image {
+  display: block;
+  border-radius: 0;
+  transition: filter 0.15s linear, transform 0.15s linear;
+}
+
+/* Setup: picture preview and the fuzzy checkbox. */
+.editor-picture {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.editor-picture img {
+  max-width: 220px;
+  max-height: 140px;
+  border-radius: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.inline-number {
+  width: 4.5em;
+}
+
 .answer-reveal {
   display: flex;
   flex-direction: column;
