@@ -171,7 +171,7 @@ export function BonusTV({ room, teams, decks, run }) {
             </p>
             <p className="tally-row total">
               <span>Total</span>
-              <strong key={index}>{index}</strong>
+              <strong>{deck?.items.length ?? '–'}</strong>
             </p>
             {breakEven && (
               <p className="tally-row break-even">
