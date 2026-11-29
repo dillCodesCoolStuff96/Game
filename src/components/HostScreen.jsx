@@ -13,6 +13,7 @@ import {
   reopenQuestion,
   revealAnswer,
   showQuestion,
+  startBonus,
   startWheel,
   undoLastScore,
 } from '../storage.js'
@@ -205,6 +206,22 @@ export default function HostScreen({ code }) {
 
   const { teams } = state
   const pickingTeam = teams.find((t) => t.id === room.picking_team_id)
+  // For trying out bonus games without playing a question first: starts the
+  // chosen deck for the team that's picking (or the first team).
+  const testTeam = pickingTeam ?? teams[0]
+  const testBonus = room.phase === 'board' && testTeam && bonusDecks.length > 0 &&
+    !room.wheel && !room.bonus && !room.match3 && (
+    <select
+      className="secondary test-bonus"
+      value=""
+      onChange={(e) => e.target.value && run(() => startBonus(room.id, testTeam.id, e.target.value))}
+    >
+      <option value="">Test a bonus game for {testTeam.name}…</option>
+      {bonusDecks.filter((d) => d.items.length > 0).map((d) => (
+        <option key={d.id} value={d.id}>{d.name}</option>
+      ))}
+    </select>
+  )
   const wheelButton = pickingTeam && !room.wheel && !room.bonus && !room.match3 && (
     <button type="button" className="secondary" onClick={actions.wheel}>
       Spin the wheel for {pickingTeam.name} (H)
@@ -335,6 +352,7 @@ export default function HostScreen({ code }) {
               Undo last score (U)
             </button>
             {wheelButton}
+            {testBonus}
             <span className="answer-time">
               <span className="muted small">Answer time</span>
               <button

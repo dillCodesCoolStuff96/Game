@@ -429,6 +429,11 @@ button:disabled {
   font-weight: 700;
 }
 
+.test-bonus {
+  color: inherit;
+  cursor: pointer;
+}
+
 .answer-time {
   display: flex;
   align-items: center;
