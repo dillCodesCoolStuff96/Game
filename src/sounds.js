@@ -27,7 +27,7 @@ function tone(ctx, { type, frequency, start, duration, volume }) {
   osc.frequency.value = frequency
   gain.gain.setValueAtTime(0, start)
   gain.gain.linearRampToValueAtTime(volume, start + 0.01)
-  gain.gain.setValueAtTime(volume, start + duration - 0.05)
+  gain.gain.setValueAtTime(volume, Math.max(start + 0.01, start + duration - 0.05))
   gain.gain.linearRampToValueAtTime(0, start + duration)
   osc.connect(gain).connect(ctx.destination)
   osc.start(start)

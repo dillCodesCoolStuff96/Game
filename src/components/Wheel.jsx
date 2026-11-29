@@ -14,13 +14,14 @@ import {
 import { teamColor } from '../teamColors.js'
 import { boostSlices, sliceColor, sliceLabel } from '../wheel.js'
 
-const SPIN_MS = 6000
-// Multiplier reel timings (ms from the spin): reel spins, lands, flies over.
-const REEL_MS = 2600
+const SPIN_MS = 12000
+// Multiplier reel timings: it shows up beside the wheel this far into the
+// spin, spins, lands, then flies onto the wheel before it stops.
+const REEL_START_MS = 4000
+const REEL_MS = 4500
 const LAND_HOLD_MS = 900
 const FLY_MS = 700
-const BOOST_MS = REEL_MS + LAND_HOLD_MS + FLY_MS + 300
-const REEL_LOOPS = 5
+const REEL_LOOPS = 3
 const REEL_ROW = 140 // px per number on the reel
 
 // The vertical multiplier reel: 1X..5X repeated, scrolling down to `boost`.
@@ -206,24 +207,24 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
     if (wheel.status !== 'spinning') return
     const timers = []
     const at = (ms, fn) => timers.push(setTimeout(fn, ms))
-    // With a multiplier, the reel plays first and the wheel spins after.
-    const delay = boost ? BOOST_MS : 0
+    at(30, () => setRotation(landed))
+    // With a multiplier, the reel pops up beside the wheel mid-spin.
     if (boost) {
-      at(0, () => {
+      const start = REEL_START_MS
+      at(start, () => {
         setBoostPhase('reel')
         playAlarm()
         playReel(REEL_MS / 1000)
       })
-      at(REEL_MS, () => {
+      at(start + REEL_MS, () => {
         setBoostPhase('landed')
         playJackpot(boost)
       })
-      at(REEL_MS + LAND_HOLD_MS, () => setBoostPhase('fly'))
-      at(REEL_MS + LAND_HOLD_MS + FLY_MS, () => setBoostPhase('done'))
+      at(start + REEL_MS + LAND_HOLD_MS, () => setBoostPhase('fly'))
+      at(start + REEL_MS + LAND_HOLD_MS + FLY_MS, () => setBoostPhase('done'))
     }
-    at(delay + 30, () => setRotation(landed))
     // Apply the slice once the wheel stops.
-    at(delay + SPIN_MS + 200, () => {
+    at(SPIN_MS + 200, () => {
       playDing()
       run(() => resolveWheel(room.id))
     })

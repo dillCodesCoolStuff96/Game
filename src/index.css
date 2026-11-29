@@ -1447,7 +1447,7 @@ input[type='file'] {
 .multiplier-reel {
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: calc(100% + 3vw);
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -1458,7 +1458,7 @@ input[type='file'] {
   border-radius: 24px;
   background: #0b1020;
   box-shadow: 0 0 60px rgba(245, 197, 66, 0.6);
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   animation: reel-in 0.35s ease-out;
 }
 
@@ -1512,13 +1512,14 @@ input[type='file'] {
 }
 
 @keyframes reel-in {
-  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
-  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  from { transform: translateY(-50%) translateX(30vw) scale(0.3); opacity: 0; }
+  to { transform: translateY(-50%) scale(1); opacity: 1; }
 }
 
+/* Flies left onto the wheel. */
 @keyframes reel-fly {
-  40% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(0.2) rotate(540deg); opacity: 0; }
+  30% { transform: translateY(-50%) scale(1.2); opacity: 1; }
+  100% { transform: translateY(-50%) translateX(-28vw) scale(0.2) rotate(-540deg); opacity: 0; }
 }
 
 .wheel-boost-badge {
