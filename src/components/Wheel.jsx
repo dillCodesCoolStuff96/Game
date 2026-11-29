@@ -123,7 +123,8 @@ function BonusGameRoom({ wheel, onPick }) {
   return (
     <div className="bonus-game-room">
       <h2>Bonus game!</h2>
-      <ul>
+      {/* 3 per row up to 6 games, then 4 so 7–8 still fit in two rows. */}
+      <ul style={{ '--cols': options.length > 6 ? 4 : Math.min(options.length, 3) || 1 }}>
         {options.map((option, i) => {
           const chosen = wheel.status === 'chosen' && wheel.choice === i
           return (
