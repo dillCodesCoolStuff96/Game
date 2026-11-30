@@ -1431,23 +1431,51 @@ input[type='file'] {
   top: 50%;
   left: 50%;
   z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
   margin: 0;
-  font-size: clamp(3rem, 9vw, 10rem);
+  font-size: clamp(2rem, 5vw, 6rem);
   font-weight: 900;
   white-space: nowrap;
   color: var(--accent);
   text-shadow: 0 0 30px rgba(245, 197, 66, 0.8), 0 8px 0 #0b1020;
   pointer-events: none;
-  animation: spin-the-wheel 2.6s ease-out forwards;
+  transform: translate(-50%, -50%);
+  animation: spin-the-wheel-out 0.5s ease-in 3.4s forwards;
 }
 
-@keyframes spin-the-wheel {
-  0% { transform: translate(-50%, -50%) scale(0.1) rotate(-25deg); opacity: 0; }
-  12% { transform: translate(-50%, -50%) scale(1.2) rotate(4deg); opacity: 1; }
-  20%, 30%, 40%, 50% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
-  25%, 35%, 45% { transform: translate(-50%, -50%) scale(1.05) rotate(3deg); }
-  75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+.spin-the-wheel span {
+  display: inline-block;
+  opacity: 0;
+  animation: spin-word 0.35s ease-out forwards;
+}
+
+.spin-the-wheel span:nth-child(2) {
+  animation-delay: 0.8s;
+}
+
+.spin-the-wheel span.last {
+  font-size: 1.25em;
+  animation:
+    spin-word 0.35s ease-out 1.6s forwards,
+    spin-word-shake 0.12s linear 1.95s 10;
+}
+
+@keyframes spin-word {
+  0% { transform: scale(2.5); opacity: 0; }
+  70% { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes spin-word-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+
+@keyframes spin-the-wheel-out {
+  to { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
 }
 
 .wheel-stage {

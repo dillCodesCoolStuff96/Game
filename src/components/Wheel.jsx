@@ -343,7 +343,10 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
       </p>
       {wheel.status === 'ready' && (
         <p className="spin-the-wheel" aria-hidden="true">
-          SPIN THE WHEEL!!!
+          {/* One word at a time: SPIN... THE... WHEEEEL!!!!! */}
+          <span>SPIN...</span>
+          <span>THE...</span>
+          <span className="last">WHEEEEL!!!!!</span>
         </p>
       )}
 
