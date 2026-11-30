@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAlarm, playBuzzer, playDing, playJackpot, playReel } from '../sounds.js'
+import { playAlarm, playBuzzer, playDing, playJackpot, playReel, playTick } from '../sounds.js'
 import {
   chooseBonus,
   closeWheel,
@@ -14,7 +14,7 @@ import {
 import { teamColor } from '../teamColors.js'
 import { boostSlices, sliceColor, sliceLabel } from '../wheel.js'
 
-const SPIN_MS = 12000
+const SPIN_MS = 15000
 // Multiplier reel timings: it shows up beside the wheel this far into the
 // spin, spins, lands, then flies onto the wheel before it stops.
 const REEL_START_MS = 3000
@@ -57,7 +57,7 @@ function MultiplierReel({ boost, phase }) {
 
 // The wheel drawing. Slice 0 starts at the top and slices go clockwise; the
 // pointer is at the top. `rotation` turns the whole wheel clockwise.
-export function WheelGraphic({ slices, rotation = 0, spinning = false }) {
+export function WheelGraphic({ slices, rotation = 0, spinning = false, groupRef = null }) {
   const step = 360 / Math.max(slices.length, 1)
   const point = (angle, radius) => {
     const rad = (angle * Math.PI) / 180
@@ -68,6 +68,7 @@ export function WheelGraphic({ slices, rotation = 0, spinning = false }) {
   return (
     <svg className="wheel-graphic" viewBox="-105 -112 210 217" role="img" aria-label="Wheel">
       <g
+        ref={groupRef}
         style={{
           transform: `rotate(${rotation}deg)`,
           // Turn around the wheel centre (0,0 in the viewBox).
@@ -233,6 +234,34 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wheel.status, wheel.slice])
 
+  // Click each time a slice edge passes the pointer, reading the wheel's
+  // actual angle mid-animation so the clicks slow down with it.
+  const wheelGroup = useRef(null)
+  useEffect(() => {
+    if (wheel.status !== 'spinning') return
+    const step = 360 / Math.max(slices.length, 1)
+    let last = null
+    let frame
+    const loop = () => {
+      const el = wheelGroup.current
+      if (el) {
+        const m = new DOMMatrixReadOnly(getComputedStyle(el).transform)
+        // Unwrap the angle so full turns keep counting up.
+        const angle = (Math.atan2(m.b, m.a) * 180) / Math.PI
+        const edge = Math.floor(((angle % 360) + 360) % 360 / step)
+        if (last != null && edge !== last) playTick()
+        last = edge
+      }
+      frame = requestAnimationFrame(loop)
+    }
+    frame = requestAnimationFrame(loop)
+    const stop = setTimeout(() => cancelAnimationFrame(frame), SPIN_MS + 1000)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(stop)
+    }
+  }, [wheel.status, slices.length])
+
   // Announce the wheel when it first appears.
   useEffect(() => {
     if (wheel.status === 'ready') playBuzzer()
@@ -312,6 +341,11 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
       <p className="wheel-title">
         <span>WHEEL!</span> {team?.name}
       </p>
+      {wheel.status === 'ready' && (
+        <p className="spin-the-wheel" aria-hidden="true">
+          SPIN THE WHEEL!!!
+        </p>
+      )}
 
       {picking ? (
         <BonusGameRoom wheel={wheel} onPick={(i) => run(() => chooseBonus(room.id, i))} />
@@ -321,6 +355,7 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
             slices={boosted ? boostSlices(slices, boost) : slices}
             rotation={rotation}
             spinning={wheel.status === 'spinning' && rotation !== 0}
+            groupRef={wheelGroup}
           />
           {boosted && boost > 1 && <span className="wheel-boost-badge">{boost}X</span>}
           {reelShowing && <MultiplierReel boost={boost} phase={boostPhase} />}

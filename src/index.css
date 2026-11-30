@@ -1426,6 +1426,30 @@ input[type='file'] {
   text-decoration: line-through;
 }
 
+.spin-the-wheel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 10rem);
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--accent);
+  text-shadow: 0 0 30px rgba(245, 197, 66, 0.8), 0 8px 0 #0b1020;
+  pointer-events: none;
+  animation: spin-the-wheel 2.6s ease-out forwards;
+}
+
+@keyframes spin-the-wheel {
+  0% { transform: translate(-50%, -50%) scale(0.1) rotate(-25deg); opacity: 0; }
+  12% { transform: translate(-50%, -50%) scale(1.2) rotate(4deg); opacity: 1; }
+  20%, 30%, 40%, 50% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  25%, 35%, 45% { transform: translate(-50%, -50%) scale(1.05) rotate(3deg); }
+  75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+
 .wheel-stage {
   position: relative;
   display: flex;

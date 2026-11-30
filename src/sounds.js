@@ -128,3 +128,10 @@ export function playJackpot(boost) {
     tone(ctx, { type: 'square', frequency: 1047 + i * 131, start: start + i * 0.1, duration: 0.09, volume: 0.1 })
   }
 }
+
+// Wheel click as a slice edge passes the pointer.
+export function playTick() {
+  const ctx = audio()
+  if (!ctx) return
+  tone(ctx, { type: 'square', frequency: 1800, start: ctx.currentTime, duration: 0.02, volume: 0.08 })
+}
