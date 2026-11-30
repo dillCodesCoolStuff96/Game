@@ -65,37 +65,44 @@ body {
   display: none;
 }
 
-/* Santa's sleigh crossing the top of the TV, left to right. */
+/* Santa's sleigh crossing the TV (path set in JS, right to left). */
 .sleigh {
   position: fixed;
-  top: 2vh;
+  top: 0;
   left: 0;
   z-index: 6;
   display: flex;
-  align-items: center;
-  gap: 0.15em;
+  align-items: flex-end;
+  gap: 0.1em;
   font-size: clamp(2.4rem, 5vw, 5rem);
   white-space: nowrap;
   pointer-events: none;
   filter: drop-shadow(0 0 12px rgb(255 255 255 / 0.5));
-  animation: sleigh-fly 11s linear forwards;
+  transform: translate(105vw, 6vh);
+  transform-origin: 30% 60%;
 }
 
 .sleigh-team {
   letter-spacing: -0.15em;
 }
 
-.sleigh-sparkle {
-  font-size: 0.6em;
-  animation: twinkle 0.6s ease-in-out infinite;
+.sleigh-ride {
+  position: relative;
+  margin-left: 0.15em;
 }
 
-@keyframes sleigh-fly {
-  0% { transform: translate(-100%, 0); }
-  25% { transform: translate(15vw, 3vh); }
-  50% { transform: translate(45vw, -1vh); }
-  75% { transform: translate(75vw, 2vh); }
-  100% { transform: translate(105vw, -2vh); }
+/* Santa sitting in the sleigh. */
+.sleigh-rider {
+  position: absolute;
+  bottom: 0.32em;
+  left: 0.22em;
+  font-size: 0.72em;
+}
+
+.sleigh-sparkle {
+  align-self: center;
+  font-size: 0.6em;
+  animation: twinkle 0.6s ease-in-out infinite;
 }
 
 /* Snow piling up along the bottom as the board gets played. */

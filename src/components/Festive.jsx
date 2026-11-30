@@ -117,7 +117,9 @@ export function SantaHat({ className = '' }) {
   )
 }
 
-// Santa's sleigh flies across the top of the TV every few minutes, left to right.
+// Santa's sleigh flies across the top of the TV every few minutes. The emoji
+// face left (on Windows), so it flies right to left, reindeer first, on a new
+// random swooping path each time.
 export function SleighFlyby({ onFly }) {
   const [flying, setFlying] = useState(0)
   useEffect(() => {
@@ -133,12 +135,37 @@ export function SleighFlyby({ onFly }) {
     return () => clearTimeout(timer)
   }, [onFly])
   if (!flying) return null
+  return <Sleigh key={flying} />
+}
+
+function Sleigh() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el?.animate) return
+    // Waypoints from off the right edge to off the left, each at a random
+    // height, tilting nose-down when diving and nose-up when climbing.
+    const steps = 9
+    const base = 4 + Math.random() * 14 // vh from the top
+    let prevY = base
+    const frames = Array.from({ length: steps + 1 }, (_, i) => {
+      const t = i / steps
+      const y = i === 0 ? base : Math.max(0, base + (Math.random() - 0.5) * 22)
+      const tilt = Math.max(-14, Math.min(14, (y - prevY) * 1.6))
+      prevY = y
+      return { transform: `translate(${105 - t * 215}vw, ${y}vh) rotate(${-tilt}deg)`, offset: t }
+    })
+    frames[0].transform = `translate(105vw, ${base}vh)`
+    const animation = el.animate(frames, { duration: 10000 + Math.random() * 4000, easing: 'linear', fill: 'forwards' })
+    return () => animation.cancel()
+  }, [])
   return (
-    <div key={flying} className="sleigh" aria-hidden="true">
-      {/* The emoji face right, so the sleigh flies left to right, reindeer first. */}
-      <span className="sleigh-sparkle">✨</span>
-      <span className="sleigh-santa">🎅🛷</span>
+    <div ref={ref} className="sleigh" aria-hidden="true">
       <span className="sleigh-team">🦌🦌🦌</span>
+      <span className="sleigh-ride">
+        🛷<span className="sleigh-rider">🎅</span>
+      </span>
+      <span className="sleigh-sparkle">✨</span>
     </div>
   )
 }
