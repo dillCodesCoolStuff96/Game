@@ -129,9 +129,36 @@ export function playJackpot(boost) {
   }
 }
 
-// Wheel click as a slice edge passes the pointer.
+// Main wheel: a woody "clack" as a peg hits the flapper (a short burst of
+// filtered noise plus a quick falling knock). Deliberately different from the
+// multiplier reel's high slot-machine ticks.
 export function playTick() {
   const ctx = audio()
   if (!ctx) return
-  tone(ctx, { type: 'square', frequency: 1800, start: ctx.currentTime, duration: 0.02, volume: 0.08 })
+  const start = ctx.currentTime
+  const length = Math.floor(ctx.sampleRate * 0.03)
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3
+  const noise = ctx.createBufferSource()
+  noise.buffer = buffer
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'bandpass'
+  filter.frequency.value = 1400
+  filter.Q.value = 1.5
+  const noiseGain = ctx.createGain()
+  noiseGain.gain.value = 0.9
+  noise.connect(filter).connect(noiseGain).connect(ctx.destination)
+  noise.start(start)
+
+  const knock = ctx.createOscillator()
+  const knockGain = ctx.createGain()
+  knock.type = 'triangle'
+  knock.frequency.setValueAtTime(420, start)
+  knock.frequency.exponentialRampToValueAtTime(140, start + 0.05)
+  knockGain.gain.setValueAtTime(0.35, start)
+  knockGain.gain.exponentialRampToValueAtTime(0.001, start + 0.06)
+  knock.connect(knockGain).connect(ctx.destination)
+  knock.start(start)
+  knock.stop(start + 0.07)
 }
