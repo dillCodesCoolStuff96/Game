@@ -953,7 +953,7 @@ button:disabled {
 
 /* The bow. */
 .christmas .board-cell:not(.played):not(.empty)::after {
-  content: 'ðŸŽ€';
+  content: '\1F380'; /* the bow emoji, escaped so it can't get garbled */
   position: absolute;
   top: -0.55em;
   left: 50%;
