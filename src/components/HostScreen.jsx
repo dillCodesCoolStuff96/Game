@@ -8,6 +8,7 @@ import {
   judgeAnswer,
   loadBoard,
   loadBonusDecks,
+  loadSleighCrew,
   loadWheel,
   openBuzzers,
   reopenQuestion,
@@ -45,6 +46,7 @@ export default function HostScreen({ code }) {
   const [board, setBoard] = useState(null)
   const [wheelSetup, setWheelSetup] = useState(null)
   const [bonusDecks, setBonusDecks] = useState([])
+  const [sleighCrew, setSleighCrew] = useState([])
   const [actionError, setActionError] = useState('')
 
   const room = state?.room
@@ -59,6 +61,7 @@ export default function HostScreen({ code }) {
 
   useEffect(() => {
     if (!room?.board_id) return
+    loadSleighCrew(room.board_id).then(setSleighCrew)
     Promise.all([loadBoard(room.board_id), loadWheel(room.board_id), loadBonusDecks(room.board_id)])
       .then(([nextBoard, nextWheel, nextDecks]) => {
         setBoard(nextBoard)
@@ -251,7 +254,7 @@ export default function HostScreen({ code }) {
       {christmas && (
         <>
           <Snowfall />
-          <SleighFlyby onFly={playJingle} />
+          <SleighFlyby onFly={playJingle} crew={sleighCrew} />
           <SnowPile level={playedLevel} />
         </>
       )}

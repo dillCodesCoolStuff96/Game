@@ -567,6 +567,18 @@ export async function setDrawingAssignments(room, assignments) {
 // ---------- Bonus room (match 3) ----------
 
 // The board's bonus room setup: { symbols: [{ emoji, points, count }] }.
+// Sleigh crew: image URLs that pull Santa's sleigh (Christmas mode).
+// Boards from before migration 023 have no crew.
+export async function loadSleighCrew(boardId) {
+  const { data, error } = await supabase.from('boards').select('sleigh').eq('id', boardId).single()
+  if (error) return []
+  return data.sleigh ?? []
+}
+
+export async function saveSleighCrew(boardId, sleigh) {
+  unwrap(await supabase.from('boards').update({ sleigh }).eq('id', boardId))
+}
+
 export async function loadMatch3(boardId) {
   return unwrap(await supabase.from('boards').select('match3').eq('id', boardId).single()).match3
 }

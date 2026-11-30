@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #0b1020;
   --bg-deep: #0b1020;
   --surface: #151b2e;
@@ -89,6 +89,66 @@ body {
 .sleigh-ride {
   position: relative;
   margin-left: 0.15em;
+}
+
+/* Guests pulling the sleigh in place of reindeer, trotting along. */
+.sleigh-crew-team {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.05em;
+}
+
+.sleigh-crew-team img {
+  height: 1.7em;
+  border-radius: 10px;
+  animation: trot 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes trot {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-0.12em) rotate(4deg); }
+}
+
+/* Sleigh crew setup. */
+.sleigh-crew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sleigh-crew li {
+  position: relative;
+}
+
+.sleigh-crew img {
+  display: block;
+  width: 80px;
+  height: 110px;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.sleigh-crew .remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+.sleigh-crew-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 110px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  text-align: center;
+  cursor: pointer;
 }
 
 /* Santa sitting in the sleigh. */
@@ -893,7 +953,7 @@ button:disabled {
 
 /* The bow. */
 .christmas .board-cell:not(.played):not(.empty)::after {
-  content: '🎀';
+  content: 'ðŸŽ€';
   position: absolute;
   top: -0.55em;
   left: 50%;

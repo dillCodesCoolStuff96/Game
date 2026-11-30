@@ -120,7 +120,7 @@ export function SantaHat({ className = '' }) {
 // Santa's sleigh flies across the top of the TV every few minutes. The emoji
 // face left (on Windows), so it flies right to left, reindeer first, on a new
 // random swooping path each time.
-export function SleighFlyby({ onFly }) {
+export function SleighFlyby({ onFly, crew = [] }) {
   const [flying, setFlying] = useState(0)
   useEffect(() => {
     let timer
@@ -135,10 +135,19 @@ export function SleighFlyby({ onFly }) {
     return () => clearTimeout(timer)
   }, [onFly])
   if (!flying) return null
-  return <Sleigh key={flying} />
+  return <Sleigh key={flying} crew={crew} />
 }
 
-function Sleigh() {
+// Three pullers for this flight: random pictures from the crew (repeating if
+// there are fewer than 3), or reindeer when there's no crew.
+function pickPullers(crew) {
+  if (crew.length === 0) return null
+  const pool = [...crew].sort(() => Math.random() - 0.5)
+  return [0, 1, 2].map((i) => pool[i % pool.length])
+}
+
+function Sleigh({ crew }) {
+  const [pullers] = useState(() => pickPullers(crew))
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
@@ -161,7 +170,15 @@ function Sleigh() {
   }, [])
   return (
     <div ref={ref} className="sleigh" aria-hidden="true">
-      <span className="sleigh-team">🦌🦌🦌</span>
+      {pullers ? (
+        <span className="sleigh-crew-team">
+          {pullers.map((url, i) => (
+            <img key={i} src={url} alt="" style={{ animationDelay: `${i * 0.12}s` }} />
+          ))}
+        </span>
+      ) : (
+        <span className="sleigh-team">🦌🦌🦌</span>
+      )}
       <span className="sleigh-ride">
         🛷<span className="sleigh-rider">🎅</span>
       </span>
