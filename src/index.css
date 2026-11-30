@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #0b1020;
   --bg-deep: #0b1020;
   --surface: #151b2e;
@@ -99,7 +99,7 @@ body {
 }
 
 .sleigh-crew-team img {
-  height: 1.7em;
+  height: 2.2em;
   border-radius: 10px;
   animation: trot 0.35s ease-in-out infinite alternate;
 }
