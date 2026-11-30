@@ -130,7 +130,9 @@ export default function HostScreen({ code }) {
       run(async () => {
         await judgeAnswer(id, true)
         // Sometimes a correct answer lands the team on the wheel.
-        if (wheelSetup?.slices.length && Math.random() < wheelChance(wheelSetup, question?.value)) {
+        const value = question?.value ?? 0
+        const score = (state.teams.find((t) => t.id === teamId)?.score ?? 0) + value
+        if (wheelSetup?.slices.length && Math.random() < wheelChance(wheelSetup, value, state.teams, teamId, score)) {
           await startWheel(room.id, teamId)
         }
       })

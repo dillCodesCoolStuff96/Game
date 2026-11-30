@@ -43,8 +43,23 @@ export const boostSlices = (slices, boost) =>
     : slices
 
 export const BIG_QUESTION = 400
-export const wheelChance = (wheel, value) =>
-  value >= BIG_QUESTION && wheel.chance_big != null ? wheel.chance_big : wheel.chance
+// A team "running away with it": past this score and at least double every other team.
+export const RUNAWAY_SCORE = 1000
+
+export const isRunaway = (teams, teamId, score) => {
+  const others = teams.filter((t) => t.id !== teamId).map((t) => t.score)
+  return score >= RUNAWAY_SCORE && others.length > 0 && score >= 2 * Math.max(0, ...others)
+}
+
+// Chance of the wheel after a correct answer. `score` is the team's score
+// including the points they just won. The lowest chance that applies wins.
+export function wheelChance(wheel, value, teams = [], teamId = null, score = 0) {
+  let chance = value >= BIG_QUESTION && wheel.chance_big != null ? wheel.chance_big : wheel.chance
+  if (wheel.chance_leader != null && isRunaway(teams, teamId, score)) {
+    chance = Math.min(chance, wheel.chance_leader)
+  }
+  return chance
+}
 
 export const defaultWheel = {
   chance: 0.25,

@@ -73,6 +73,21 @@ export default function WheelEditor({ boardId }) {
       </label>
 
       <label className="field wheel-chance">
+        <span>Chance for a team running away with it (1,000+ points and double every other team)</span>
+        <span className="wheel-chance-row">
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value={Math.round((wheel.chance_leader ?? wheel.chance) * 100)}
+            onChange={(e) => setWheel({ ...wheel, chance_leader: Number(e.target.value) / 100 })}
+          />
+          <strong>{Math.round((wheel.chance_leader ?? wheel.chance) * 100)}%</strong>
+        </span>
+      </label>
+
+      <label className="field wheel-chance">
         <span>Chance of the multiplier reel (1X–5X on point slices) when a team spins</span>
         <span className="wheel-chance-row">
           <input
