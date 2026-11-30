@@ -208,3 +208,48 @@ export function playClip(name, volume = 1) {
     // No audio support: skip it.
   }
 }
+
+// Sleigh bells: a few shakes of bright, jangly metal.
+export function playJingle(shakes = 4) {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime
+  for (let s = 0; s < shakes; s++) {
+    const at = start + s * 0.16
+    for (let b = 0; b < 5; b++) {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = 2400 + Math.random() * 2600
+      const t = at + Math.random() * 0.03
+      gain.gain.setValueAtTime(0.0001, t)
+      gain.gain.linearRampToValueAtTime(0.05, t + 0.005)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(t)
+      osc.stop(t + 0.26)
+    }
+  }
+}
+
+// Wrapping paper tearing open: a quick rip of noise and a pop.
+export function playUnwrap() {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime
+  const length = Math.floor(ctx.sampleRate * 0.25)
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.2) * (1 - i / length)
+  const rip = ctx.createBufferSource()
+  rip.buffer = buffer
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'highpass'
+  filter.frequency.value = 2000
+  const gain = ctx.createGain()
+  gain.gain.value = 0.35
+  rip.connect(filter).connect(gain).connect(ctx.destination)
+  rip.start(start)
+  tone(ctx, { type: 'sine', frequency: 660, start: start + 0.3, duration: 0.12, volume: 0.15 })
+  tone(ctx, { type: 'sine', frequency: 990, start: start + 0.38, duration: 0.2, volume: 0.15 })
+}

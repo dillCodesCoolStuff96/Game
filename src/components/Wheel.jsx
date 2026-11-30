@@ -106,8 +106,24 @@ export function WheelGraphic({ slices, rotation = 0, spinning = false, groupRef 
         <circle r="98" fill="none" stroke="#f5c542" strokeWidth="3" />
         <circle r="12" fill="#0b1020" stroke="#f5c542" strokeWidth="3" />
       </g>
+      {/* Christmas only (CSS): a garland with ornaments around the rim. */}
+      <g className="festive-only wheel-garland">
+        <circle r="101" fill="none" stroke="#14532d" strokeWidth="6" />
+        <circle r="101" fill="none" stroke="#22803f" strokeWidth="3" strokeDasharray="2 3" />
+        {Array.from({ length: 16 }, (_, i) => {
+          const [x, y] = point(i * 22.5, 101)
+          return <circle key={i} cx={x} cy={y} r="3.4" fill={['#ef4444', '#f5c542', '#3b82f6', '#ec4899'][i % 4]} stroke="#fff8" strokeWidth="0.6" />
+        })}
+      </g>
       {/* Pointer, fixed at the top. */}
-      <polygon points="-9,-111 9,-111 0,-92" fill="#f5c542" stroke="#0b1020" strokeWidth="1.5" />
+      <defs>
+        <pattern id="candy-cane" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="#fff" />
+          <rect width="3" height="6" fill="#d42a2a" />
+        </pattern>
+      </defs>
+      <polygon className="normal-only" points="-9,-111 9,-111 0,-92" fill="#f5c542" stroke="#0b1020" strokeWidth="1.5" />
+      <polygon className="festive-only" points="-9,-111 9,-111 0,-92" fill="url(#candy-cane)" stroke="#0b1020" strokeWidth="1.5" />
     </svg>
   )
 }

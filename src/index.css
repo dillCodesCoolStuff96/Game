@@ -1,10 +1,11 @@
 :root {
-  --bg: #07170f;
-  --surface: #0f2a1c;
-  --surface-2: #163a27;
-  --border: #24533a;
-  --text: #fdf8ec;
-  --muted: #a9bfae;
+  --bg: #0b1020;
+  --bg-deep: #0b1020;
+  --surface: #151b2e;
+  --surface-2: #1e2640;
+  --border: #2a3452;
+  --text: #f1f3f9;
+  --muted: #9aa3b8;
   --accent: #f5c542;
   --holly: #b3122e;
   --holly-dark: #7a0c1f;
@@ -22,12 +23,27 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Christmas mode (class on <html>): midnight pine, holly red, gold, snowy cream. */
+:root.christmas {
+  --bg: #07170f;
+  --bg-deep: #05120b;
+  --surface: #0f2a1c;
+  --surface-2: #163a27;
+  --border: #24533a;
+  --text: #fdf8ec;
+  --muted: #a9bfae;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+}
+
+:root.christmas body {
   background:
     radial-gradient(ellipse at 50% -10%, rgb(179 18 46 / 0.18), transparent 60%),
     radial-gradient(ellipse at 50% 120%, rgb(245 197 66 / 0.08), transparent 60%),
@@ -36,6 +52,214 @@ body {
 }
 
 /* ---------- Christmas dressing ---------- */
+/* Bits that only show in one mode. */
+.festive-only {
+  display: none;
+}
+
+.christmas .festive-only {
+  display: revert;
+}
+
+.christmas .normal-only {
+  display: none;
+}
+
+/* Santa's sleigh crossing the top of the TV, left to right. */
+.sleigh {
+  position: fixed;
+  top: 2vh;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.15em;
+  font-size: clamp(2.4rem, 5vw, 5rem);
+  white-space: nowrap;
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px rgb(255 255 255 / 0.5));
+  animation: sleigh-fly 11s linear forwards;
+}
+
+.sleigh-team {
+  letter-spacing: -0.15em;
+}
+
+.sleigh-sparkle {
+  font-size: 0.6em;
+  animation: twinkle 0.6s ease-in-out infinite;
+}
+
+@keyframes sleigh-fly {
+  0% { transform: translate(-100%, 0); }
+  25% { transform: translate(15vw, 3vh); }
+  50% { transform: translate(45vw, -1vh); }
+  75% { transform: translate(75vw, 2vh); }
+  100% { transform: translate(105vw, -2vh); }
+}
+
+/* Snow piling up along the bottom as the board gets played. */
+.snow-pile {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  height: calc(10px + var(--pile) * 5vh);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60px 22px at 5% 0, #fff 98%, transparent) 0 0 / 140px 22px repeat-x,
+    linear-gradient(#fff, #e9f1f7);
+  background-position: 0 0, 0 11px;
+  background-size: 140px 22px, 100% 100%;
+  opacity: 0.9;
+  transition: height 2s ease-out;
+  mask-image: linear-gradient(transparent, #000 10px);
+}
+
+.christmas .tv-main {
+  padding-bottom: calc(48px + 5vh);
+}
+
+/* Team ornaments hanging in the sidebar. */
+.ornament {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 6px 4px 0 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff9, transparent 35%), var(--team);
+  box-shadow: 0 0 10px var(--team);
+}
+
+.ornament::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 9px;
+  height: 6px;
+  border-radius: 2px 2px 0 0;
+  background: #c9a227;
+  transform: translateX(-50%);
+}
+
+.ornament::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 1px;
+  height: 8px;
+  background: #c9a227;
+}
+
+/* Santa hats. */
+.santa-hat {
+  display: block;
+}
+
+/* Winner screen. */
+.winner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  background: color-mix(in srgb, var(--bg-deep) 92%, transparent);
+  text-align: center;
+  cursor: pointer;
+}
+
+.fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.winner-kicker {
+  position: relative;
+  font-size: clamp(1.4rem, 3vw, 3rem);
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.christmas .winner-kicker {
+  font-family: var(--festive-font);
+}
+
+.winner-names {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4vw;
+}
+
+.winner-name {
+  position: relative;
+  padding-top: 6vh;
+  font-size: clamp(3rem, 9vw, 10rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 6px 0 rgb(0 0 0 / 0.5), 0 0 40px currentColor;
+  animation: pop 0.6s ease-out;
+}
+
+.winner-hat {
+  position: absolute;
+  top: -2vh;
+  left: -0.2em;
+  width: 0.9em;
+  transform: rotate(-18deg);
+  animation: hat-drop 1.1s cubic-bezier(0.3, 1.4, 0.6, 1) 0.4s both;
+}
+
+.winner-crown {
+  position: absolute;
+  top: -2vh;
+  left: 50%;
+  font-size: 0.6em;
+  transform: translateX(-50%);
+  animation: hat-drop 1.1s cubic-bezier(0.3, 1.4, 0.6, 1) 0.4s both;
+}
+
+@keyframes hat-drop {
+  from { translate: 0 -80vh; }
+  to { translate: 0 0; }
+}
+
+.winner-score {
+  position: relative;
+  font-size: clamp(1.6rem, 3.6vw, 3.6rem);
+  font-weight: 900;
+  color: var(--accent);
+}
+
+.winner-rest {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+  font-size: clamp(1.1rem, 2vw, 2rem);
+  font-weight: 700;
+}
+
+.winner-overlay .muted {
+  position: relative;
+}
+
+/* Wheel garland sits over the gold rim. */
+.wheel-garland {
+  pointer-events: none;
+}
+
 
 .snowfall {
   position: fixed;
@@ -547,6 +771,16 @@ button:disabled {
 /* ---------- Board & questions ---------- */
 
 .tv-heading {
+  font-size: clamp(1.6rem, 3vw, 3rem);
+  font-weight: 900;
+}
+
+.christmas .player-header .team-name {
+  font-family: var(--festive-font);
+  font-size: 1.5rem;
+}
+
+.christmas .tv-heading {
   font-family: var(--festive-font);
   font-size: clamp(2rem, 3.8vw, 3.8rem);
   font-weight: 700;
@@ -567,15 +801,19 @@ button:disabled {
   justify-content: center;
   min-height: 80px;
   padding: 8px;
-  border: 2px solid var(--accent);
   border-radius: 10px;
-  background: linear-gradient(180deg, var(--holly), var(--holly-dark));
-  color: #fff3c4;
+  background: var(--surface);
   text-align: center;
   font-size: clamp(0.9rem, 1.4vw, 1.5rem);
   font-weight: 800;
   text-transform: uppercase;
   overflow-wrap: anywhere;
+}
+
+.christmas .board-category {
+  border: 2px solid var(--accent);
+  background: linear-gradient(180deg, var(--holly), var(--holly-dark));
+  color: #fff3c4;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
 }
 
@@ -604,10 +842,8 @@ button:disabled {
   aspect-ratio: 16 / 9;
   border: 0;
   border-radius: 10px;
-  background: linear-gradient(180deg, #1d5236, #123823);
-  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.25), 0 4px 10px rgb(0 0 0 / 0.3);
+  background: var(--surface-2);
   color: var(--accent);
-  text-shadow: 0 2px 0 rgb(0 0 0 / 0.45);
   font-size: clamp(1.4rem, 3vw, 3.2rem);
   font-weight: 900;
   transition:
@@ -616,12 +852,66 @@ button:disabled {
 }
 
 .board-cell:hover {
-  background: linear-gradient(180deg, #25663f, #17462b);
+  background: #28325a;
   transform: scale(1.03);
 }
 
-/* A lumpy cap of snow along the top of each open square. */
-.board-cell:not(.played):not(.empty)::before {
+/* Christmas: every open square is a wrapped present (red or green paper,
+   gold ribbon, a bow on top). Picking one tears it open. */
+.christmas .board-cell:not(.played):not(.empty) {
+  --paper: #b3122e;
+  --paper-dark: #7a0c1f;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 9px), #f5c542 calc(50% - 9px), #ffd970 50%, #f5c542 calc(50% + 9px), transparent calc(50% + 9px)),
+    linear-gradient(180deg, transparent calc(50% - 9px), #f5c542 calc(50% - 9px), #ffd970 50%, #f5c542 calc(50% + 9px), transparent calc(50% + 9px)),
+    radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.08) 0 2px, transparent 3px) 0 0 / 22px 22px,
+    linear-gradient(180deg, var(--paper), var(--paper-dark));
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.25), 0 4px 10px rgb(0 0 0 / 0.3);
+  color: #fff;
+  text-shadow:
+    0 0 6px rgb(0 0 0 / 0.9),
+    0 3px 0 rgb(0 0 0 / 0.6),
+    -2px 0 0 rgb(0 0 0 / 0.5),
+    2px 0 0 rgb(0 0 0 / 0.5);
+}
+
+.christmas .board-cell.gift-green:not(.played):not(.empty) {
+  --paper: #1d6b3d;
+  --paper-dark: #0f4024;
+}
+
+.christmas .board-cell:not(.played):not(.empty):hover {
+  filter: brightness(1.15);
+}
+
+/* The bow. */
+.christmas .board-cell:not(.played):not(.empty)::after {
+  content: '🎀';
+  position: absolute;
+  top: -0.55em;
+  left: 50%;
+  font-size: clamp(1rem, 1.8vw, 1.9rem);
+  text-shadow: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.christmas .board-cell.unwrapping {
+  z-index: 3;
+  animation: unwrap 0.65s ease-in forwards;
+}
+
+@keyframes unwrap {
+  0% { transform: scale(1) rotate(0); }
+  15% { transform: scale(1.08) rotate(-6deg); }
+  30% { transform: scale(1.08) rotate(6deg); }
+  45% { transform: scale(1.12) rotate(-4deg); }
+  65% { transform: scale(1.3) rotate(0); filter: brightness(1.6); opacity: 1; }
+  100% { transform: scale(1.9); filter: brightness(3); opacity: 0; }
+}
+
+/* A lumpy cap of snow along the top of each open square (Christmas only). */
+.christmas .board-cell:not(.played):not(.empty)::before {
   content: '';
   position: absolute;
   top: -4px;
@@ -1329,7 +1619,7 @@ input[type='file'] {
   justify-content: center;
   gap: 16px;
   padding: 24px;
-  background: rgb(5 18 11 / 0.94);
+  background: color-mix(in srgb, var(--bg-deep) 94%, transparent);
 }
 
 .wheel-title {
@@ -1511,7 +1801,7 @@ input[type='file'] {
   font-weight: 900;
   white-space: nowrap;
   color: var(--accent);
-  text-shadow: 0 0 30px rgba(245, 197, 66, 0.8), 0 8px 0 #05120b;
+  text-shadow: 0 0 30px rgba(245, 197, 66, 0.8), 0 8px 0 var(--bg-deep);
   pointer-events: none;
   transform: translate(-50%, -50%);
   animation: spin-the-wheel-out 0.5s ease-in 3.4s forwards;
@@ -1580,7 +1870,7 @@ input[type='file'] {
   padding: 18px 28px 24px;
   border: 4px solid var(--accent);
   border-radius: 24px;
-  background: #05120b;
+  background: var(--bg-deep);
   box-shadow: 0 0 60px rgba(245, 197, 66, 0.6);
   transform: translateY(-50%);
   animation: reel-in 0.35s ease-out;
@@ -1652,10 +1942,10 @@ input[type='file'] {
   right: -2%;
   z-index: 1;
   padding: 6px 20px;
-  border: 4px solid #05120b;
+  border: 4px solid var(--bg-deep);
   border-radius: 999px;
   background: var(--accent);
-  color: #05120b;
+  color: var(--bg-deep);
   font-size: clamp(2rem, 4vw, 4rem);
   font-weight: 900;
   transform: rotate(12deg);
@@ -1945,7 +2235,7 @@ input[type='file'] {
   font-weight: 900;
   white-space: nowrap;
   color: #22c55e;
-  text-shadow: 0 0 30px rgba(34, 197, 94, 0.8), 0 6px 0 #05120b;
+  text-shadow: 0 0 30px rgba(34, 197, 94, 0.8), 0 6px 0 var(--bg-deep);
   animation: break-even-banner 3.2s ease-out forwards;
 }
 

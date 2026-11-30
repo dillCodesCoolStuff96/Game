@@ -4,6 +4,7 @@ import { playBlip } from '../sounds.js'
 import { buzz, createTeam, setMyTeam } from '../storage.js'
 import { teamColor } from '../teamColors.js'
 import { useRoom } from '../useRoom.js'
+import { useChristmasClass } from '../theme.js'
 import AllPlayPhone from './AllPlayPhone.jsx'
 import { DrawingPhone } from './Drawing.jsx'
 import { BonusPhone } from './Bonus.jsx'
@@ -12,6 +13,7 @@ import WheelPhone from './WheelPhone.jsx'
 
 export default function PlayerScreen({ code, userId }) {
   const { status, state, error, refresh } = useRoom(code)
+  useChristmasClass(state?.room)
 
   const me = state?.players.find((p) => p.user_id === userId)
 

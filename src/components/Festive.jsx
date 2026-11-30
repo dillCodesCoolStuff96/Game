@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Gentle snow falling over the TV. A canvas behind the overlays that never
 // catches clicks. Turns itself off for people who ask for reduced motion.
@@ -102,5 +102,141 @@ export function StringLights({ bulbs = 22 }) {
         )
       })}
     </svg>
+  )
+}
+
+// A little Santa hat (SVG) to perch on things.
+export function SantaHat({ className = '' }) {
+  return (
+    <svg className={`santa-hat ${className}`} viewBox="0 0 100 80" aria-hidden="true">
+      <path d="M12 62 C 20 30, 45 6, 72 10 C 86 12, 92 30, 90 44 C 80 36, 70 40, 66 62 Z" fill="#d42a2a" />
+      <path d="M72 10 C 84 12, 90 26, 88 40" fill="none" stroke="#a51d1d" strokeWidth="4" />
+      <rect x="4" y="56" width="74" height="18" rx="9" fill="#fff" />
+      <circle cx="90" cy="46" r="10" fill="#fff" />
+    </svg>
+  )
+}
+
+// Santa's sleigh flies across the top of the TV every few minutes, left to right.
+export function SleighFlyby({ onFly }) {
+  const [flying, setFlying] = useState(0)
+  useEffect(() => {
+    let timer
+    const next = (ms) => {
+      timer = setTimeout(() => {
+        setFlying((n) => n + 1)
+        onFly?.()
+        next(180000 + Math.random() * 180000) // every 3-6 minutes
+      }, ms)
+    }
+    next(60000 + Math.random() * 60000) // first one after 1-2 minutes
+    return () => clearTimeout(timer)
+  }, [onFly])
+  if (!flying) return null
+  return (
+    <div key={flying} className="sleigh" aria-hidden="true">
+      {/* The emoji face right, so the sleigh flies left to right, reindeer first. */}
+      <span className="sleigh-sparkle">✨</span>
+      <span className="sleigh-santa">🎅🛷</span>
+      <span className="sleigh-team">🦌🦌🦌</span>
+    </div>
+  )
+}
+
+// Snow piling up along the bottom of the TV as the board gets played.
+// `level` is 0 (fresh) to 1 (every square played).
+export function SnowPile({ level }) {
+  return <div className="snow-pile" style={{ '--pile': Math.min(Math.max(level, 0), 1) }} aria-hidden="true" />
+}
+
+// Fireworks bursting behind the winner screen.
+export function Fireworks() {
+  const canvasRef = useRef(null)
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    const resize = () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+    resize()
+    window.addEventListener('resize', resize)
+    const colors = ['#ef4444', '#22c55e', '#f5c542', '#3b82f6', '#ec4899', '#ffffff']
+    let sparks = []
+    const burst = () => {
+      const x = canvas.width * (0.15 + Math.random() * 0.7)
+      const y = canvas.height * (0.12 + Math.random() * 0.4)
+      const color = colors[Math.floor(Math.random() * colors.length)]
+      for (let i = 0; i < 70; i++) {
+        const angle = (i / 70) * Math.PI * 2
+        const speed = 2 + Math.random() * 4
+        sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, color })
+      }
+    }
+    const every = setInterval(burst, 450)
+    burst()
+    let frame
+    const draw = () => {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)'
+      ctx.globalCompositeOperation = 'destination-out'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.globalCompositeOperation = 'lighter'
+      for (const s of sparks) {
+        s.x += s.vx
+        s.y += s.vy
+        s.vy += 0.05
+        s.vx *= 0.985
+        s.life -= 0.012
+        ctx.globalAlpha = Math.max(s.life, 0)
+        ctx.fillStyle = s.color
+        ctx.beginPath()
+        ctx.arc(s.x, s.y, 2.6, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
+      ctx.globalCompositeOperation = 'source-over'
+      sparks = sparks.filter((s) => s.life > 0)
+      frame = requestAnimationFrame(draw)
+    }
+    frame = requestAnimationFrame(draw)
+    return () => {
+      clearInterval(every)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+  return <canvas ref={canvasRef} className="fireworks" aria-hidden="true" />
+}
+
+// End of the game: the top team with fireworks (and a Santa hat dropping onto
+// their name in Christmas mode). Ties share the stage.
+export function WinnerOverlay({ teams, colorOf, christmas, onClose }) {
+  const top = Math.max(...teams.map((t) => t.score))
+  const winners = teams.filter((t) => t.score === top)
+  const others = teams.filter((t) => t.score !== top).sort((a, b) => b.score - a.score)
+  return (
+    <div className="winner-overlay" onClick={onClose}>
+      <Fireworks />
+      <p className="winner-kicker">{christmas ? '🎄 Merry Christmas to the champions 🎄' : '🏆 Champions 🏆'}</p>
+      <div className="winner-names">
+        {winners.map((t) => (
+          <p key={t.id} className="winner-name" style={{ color: colorOf(t.id) }}>
+            {christmas ? <SantaHat className="winner-hat" /> : <span className="winner-crown">👑</span>}
+            {t.name}
+          </p>
+        ))}
+      </div>
+      <p className="winner-score">{top.toLocaleString()} points</p>
+      {others.length > 0 && (
+        <ol className="winner-rest" start={2}>
+          {others.map((t) => (
+            <li key={t.id}>
+              <span style={{ color: colorOf(t.id) }}>{t.name}</span> · {t.score.toLocaleString()}
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="muted small">Click anywhere to close</p>
+    </div>
   )
 }

@@ -408,6 +408,11 @@ export async function uploadQuestionImage(file) {
   return supabase.storage.from('question-images').getPublicUrl(path).data.publicUrl
 }
 
+// Host: switch Christmas mode on or off for this game (phones follow).
+export async function setChristmas(roomId, on) {
+  unwrap(await supabase.rpc('set_christmas', { p_room_id: roomId, p_on: on }))
+}
+
 // ---------- Wheel ----------
 
 // The board's wheel setup: { chance, slices: [{ type, amount? }] }.

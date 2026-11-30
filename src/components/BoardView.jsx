@@ -1,10 +1,24 @@
 import { useState } from 'react'
+import { playUnwrap } from '../sounds.js'
 
 // The category grid. Played questions are blank; clicking one offers to reopen it.
 // tag(question), if given, labels a cell (the setup screen shows question types).
 // onRename(category, name), if given, makes the category names editable.
-export default function BoardView({ board, played, onPick, onReopen, tag, onRename }) {
+// festive: squares are presents that tear open (with a sound) before the pick.
+export default function BoardView({ board, played, onPick, onReopen, tag, onRename, festive = false }) {
   const rows = Math.max(0, ...board.map((c) => c.questions.length))
+  const [opening, setOpening] = useState(null)
+
+  function pick(q) {
+    if (!festive) return onPick(q)
+    if (opening) return
+    setOpening(q.id)
+    playUnwrap()
+    setTimeout(() => {
+      setOpening(null)
+      onPick(q)
+    }, 650)
+  }
 
   return (
     <div className="board" style={{ '--columns': board.length }}>
@@ -14,7 +28,7 @@ export default function BoardView({ board, played, onPick, onReopen, tag, onRena
         </div>
       ))}
       {Array.from({ length: rows }, (_, row) =>
-        board.map((category) => {
+        board.map((category, col) => {
           const q = category.questions[row]
           if (!q) return <div key={`${category.id}-${row}`} className="board-cell empty" />
           const done = played.has(q.id)
@@ -22,8 +36,8 @@ export default function BoardView({ board, played, onPick, onReopen, tag, onRena
             <button
               key={q.id}
               type="button"
-              className={`board-cell ${done ? 'played' : ''}`}
-              onClick={() => (done ? onReopen(q) : onPick(q))}
+              className={`board-cell ${done ? 'played' : ''} ${(row + col) % 2 ? 'gift-green' : ''} ${opening === q.id ? 'unwrapping' : ''}`}
+              onClick={() => (done ? onReopen(q) : pick(q))}
               aria-label={`${category.name} for ${q.value}${done ? ' (played)' : ''}`}
             >
               {done ? '' : q.value}

@@ -48,6 +48,7 @@ export default function TeamSidebar({ code, state, refresh }) {
           return (
             <li key={team.id} style={{ '--team': teamColor(teams, team.id) }}>
               <div className="team-row">
+                <span className="ornament festive-only" aria-hidden="true" />
                 <span className="team-name">{team.name}</span>
                 <span className="score-adjust">
                   <button

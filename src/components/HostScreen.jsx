@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { navigate } from '../nav.js'
-import { playBlip, playBuzzer } from '../sounds.js'
+import { playBlip, playBuzzer, playJingle } from '../sounds.js'
 import {
   backToBoard,
   closeBuzzers,
@@ -14,6 +14,7 @@ import {
   revealAnswer,
   showQuestion,
   startBonus,
+  setChristmas,
   startWheel,
   undoLastScore,
 } from '../storage.js'
@@ -29,7 +30,8 @@ import BuzzList from './BuzzList.jsx'
 import SpotDiffImages from './SpotDiffImages.jsx'
 import TeamSidebar from './TeamSidebar.jsx'
 import { WheelTV } from './Wheel.jsx'
-import { Snowfall, StringLights } from './Festive.jsx'
+import { SleighFlyby, Snowfall, SnowPile, StringLights, WinnerOverlay } from './Festive.jsx'
+import { remember, useChristmasClass } from '../theme.js'
 import { wheelChance } from '../wheel.js'
 
 // A buzz still waiting for the host's verdict (not timed out or judged).
@@ -47,6 +49,13 @@ export default function HostScreen({ code }) {
 
   const room = state?.room
   const buzzes = state?.buzzes
+  const christmas = useChristmasClass(room, { tv: true })
+  // For the buzz effect, which shouldn't re-run when the mode changes.
+  const christmasRef = useRef(christmas)
+  useEffect(() => {
+    christmasRef.current = christmas
+  }, [christmas])
+  const [showWinner, setShowWinner] = useState(false)
 
   useEffect(() => {
     if (!room?.board_id) return
@@ -88,6 +97,7 @@ export default function HostScreen({ code }) {
     const first = buzzes.findIndex(waiting)
     if (first !== -1 && fresh.includes(buzzes[first]) && timer.current?.status !== 'running') {
       playBuzzer()
+      if (christmasRef.current) playJingle(2)
       timer.start(first)
     } else playBlip()
     // Only new buzzes should trigger this, not timer re-renders.
@@ -130,6 +140,7 @@ export default function HostScreen({ code }) {
       const { id, team_id: teamId } = buzzes[judgeIndex]
       run(async () => {
         await judgeAnswer(id, true)
+        if (christmas) playJingle()
         // Sometimes a correct answer lands the team on the wheel.
         const value = question?.value ?? 0
         const score = (state.teams.find((t) => t.id === teamId)?.score ?? 0) + value
@@ -209,6 +220,9 @@ export default function HostScreen({ code }) {
   if (!state) return <div className="screen muted">{error || 'Loading…'}</div>
 
   const { teams } = state
+  // How much of the board is played, for the snow piling up.
+  const squares = board ? board.reduce((n, c) => n + c.questions.length, 0) : 0
+  const playedLevel = squares ? state.played.size / squares : 0
   const pickingTeam = teams.find((t) => t.id === room.picking_team_id)
   // For trying out bonus games without playing a question first: starts the
   // chosen deck for the team that's picking (or the first team).
@@ -234,7 +248,21 @@ export default function HostScreen({ code }) {
 
   return (
     <div className="tv">
-      <Snowfall />
+      {christmas && (
+        <>
+          <Snowfall />
+          <SleighFlyby onFly={playJingle} />
+          <SnowPile level={playedLevel} />
+        </>
+      )}
+      {showWinner && teams.length > 0 && (
+        <WinnerOverlay
+          teams={teams}
+          colorOf={(id) => teamColor(teams, id)}
+          christmas={christmas}
+          onClose={() => setShowWinner(false)}
+        />
+      )}
       <TeamSidebar code={code} state={state} refresh={refresh} />
 
       <main className="tv-main">
@@ -254,8 +282,9 @@ export default function HostScreen({ code }) {
             </h2>
             {board ? (
               <>
-              <StringLights />
+              {christmas && <StringLights />}
               <BoardView
+                festive={christmas}
                 board={board}
                 played={state.played}
                 onPick={actions.pick}
@@ -379,6 +408,21 @@ export default function HostScreen({ code }) {
                 +
               </button>
             </span>
+            <button type="button" className="secondary" onClick={() => setShowWinner(true)}>
+              🏆 Crown the winner
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() =>
+                run(async () => {
+                  remember(!christmas)
+                  await setChristmas(room.id, !christmas)
+                })
+              }
+            >
+              🎄 Christmas mode: {christmas ? 'on' : 'off'}
+            </button>
             <button type="button" className="link" onClick={() => navigate('?host')}>
               ← Games
             </button>

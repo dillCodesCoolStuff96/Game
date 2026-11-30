@@ -8,6 +8,8 @@ import HostScreen from './components/HostScreen.jsx'
 import PlayerScreen from './components/PlayerScreen.jsx'
 import { useSearchParams } from './nav.js'
 import { supabase } from './supabase.js'
+import { Snowfall } from './components/Festive.jsx'
+import { useChristmasWatch } from './theme.js'
 
 export default function App() {
   // undefined = still checking for a saved session, null = signed out.
@@ -48,8 +50,19 @@ export default function App() {
 
   const playCode = params.get('play')
   if (playCode && session) {
-    return <PlayerScreen key={playCode} code={playCode} userId={session.user.id} />
+    return (
+      <>
+        <PhoneSnow />
+        <PlayerScreen key={playCode} code={playCode} userId={session.user.id} />
+      </>
+    )
   }
 
   return <Home initialCode={params.get('code') ?? playCode ?? ''} />
+}
+
+// A light snowfall behind the player's phone screen in Christmas mode.
+function PhoneSnow() {
+  const christmas = useChristmasWatch()
+  return christmas ? <Snowfall flakes={35} /> : null
 }
