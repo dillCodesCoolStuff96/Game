@@ -3,6 +3,20 @@ import { playBlip, playBuzzer, playDing } from '../sounds.js'
 import { closeMatch3, pickMatch3Tile } from '../storage.js'
 import { teamColor } from '../teamColors.js'
 
+// A symbol: its face photo if it has one, otherwise its emoji.
+function SymbolView({ symbol }) {
+  if (symbol.image_url) {
+    return (
+      <span className="match3-face">
+        <img src={symbol.image_url} alt={symbol.name ?? ''} />
+      </span>
+    )
+  }
+  return <span className="match3-emoji">{symbol.emoji}</span>
+}
+
+const symbolLabel = (symbol) => symbol.name || symbol.emoji
+
 // The tile grid plus a legend of prizes and how many of each are found.
 // onPick(tile) makes face-down tiles tappable.
 function Match3Board({ match3, onPick }) {
@@ -15,7 +29,8 @@ function Match3Board({ match3, onPick }) {
       <ul className="match3-legend">
         {match3.symbols.map((s, i) => (
           <li key={i} className={done && match3.winner === i ? 'won' : ''}>
-            <span className="match3-emoji">{s.emoji}</span>
+            <SymbolView symbol={s} />
+            {s.name && <span className="match3-name">{s.name}</span>}
             <strong>
               {s.points >= 0 ? '+' : ''}
               {s.points}
@@ -37,16 +52,18 @@ function Match3Board({ match3, onPick }) {
           const symbol = picked ? revealed.get(tile) : done ? match3.layout?.[tile] : undefined
           const shown = symbol != null
           const canPick = Boolean(onPick) && !shown && !done
+          // Two of this face found: the tiles get excited.
+          const hot = picked && !done && found(symbol) === 2
           return (
             <button
               key={tile}
               type="button"
-              className={`match3-tile ${shown ? 'flipped' : ''} ${shown && !picked ? 'missed' : ''} ${picked && done && symbol === match3.winner ? 'won' : ''}`}
+              className={`match3-tile ${shown ? 'flipped' : ''} ${shown && match3.symbols[symbol].image_url ? 'face' : ''} ${hot ? 'hot' : ''} ${shown && !picked ? 'missed' : ''} ${picked && done && symbol === match3.winner ? 'won' : ''}`}
               disabled={!canPick}
               onClick={() => canPick && onPick(tile)}
-              aria-label={shown ? match3.symbols[symbol].emoji : `Tile ${tile + 1}`}
+              aria-label={shown ? symbolLabel(match3.symbols[symbol]) : `Tile ${tile + 1}`}
             >
-              {shown ? match3.symbols[symbol].emoji : '🎀'}
+              {shown ? <SymbolView symbol={match3.symbols[symbol]} /> : '🎀'}
             </button>
           )
         })}
@@ -99,6 +116,11 @@ export function Match3TV({ room, teams, run }) {
       <Match3Board match3={match3} onPick={(tile) => run(() => pickMatch3Tile(room.id, tile))} />
 
       {done && <p className="wheel-result">{match3.result}</p>}
+      {done && match3.symbols[match3.winner]?.image_url && (
+        <div className="match3-victory" aria-hidden="true">
+          <img src={match3.symbols[match3.winner].image_url} alt="" />
+        </div>
+      )}
 
       <div className="host-controls">
         {done ? (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadMatch3, saveMatch3 } from '../storage.js'
+import { loadMatch3, saveMatch3, uploadQuestionImage } from '../storage.js'
 
 const defaultMatch3 = {
   symbols: [
@@ -33,6 +33,18 @@ export default function Match3Editor({ boardId }) {
   const setSymbol = (index, fields) =>
     setMatch3({ symbols: match3.symbols.map((s, i) => (i === index ? { ...s, ...fields } : s)) })
 
+  async function uploadFace(index, file) {
+    if (!file) return
+    setMessage('Uploading…')
+    try {
+      const url = await uploadQuestionImage(file)
+      setSymbol(index, { image_url: url })
+      setMessage('')
+    } catch (err) {
+      setMessage(err.message)
+    }
+  }
+
   async function handleSave() {
     setBusy(true)
     setMessage('')
@@ -51,7 +63,8 @@ export default function Match3Editor({ boardId }) {
       <h2>Bonus room</h2>
       <p className="muted small">
         A wheel slice. The team flips hidden tiles until one symbol turns up 3 times and wins its
-        prize. Give cheaper prizes more tiles so they're found first more often.
+        prize. Give cheaper prizes more tiles so they're found first more often. Add a photo to
+        use someone's face instead of the emoji.
       </p>
 
       <ol className="wheel-slices match3-symbols">
@@ -64,6 +77,41 @@ export default function Match3Editor({ boardId }) {
               maxLength={4}
               onChange={(e) => setSymbol(i, { emoji: e.target.value })}
             />
+            <label className="match3-face-input">
+              {s.image_url ? (
+                <img src={s.image_url} alt="" />
+              ) : (
+                <span className="muted small">+ Photo</span>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  uploadFace(i, e.target.files[0])
+                  e.target.value = ''
+                }}
+              />
+            </label>
+            {s.image_url && (
+              <>
+                <input
+                  aria-label="Name"
+                  placeholder="Name"
+                  className="match3-name-input"
+                  value={s.name ?? ''}
+                  maxLength={20}
+                  onChange={(e) => setSymbol(i, { name: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="link small"
+                  onClick={() => setSymbol(i, { image_url: undefined, name: undefined })}
+                >
+                  Remove photo
+                </button>
+              </>
+            )}
             <label>
               <span className="muted small">Prize</span>
               <input
