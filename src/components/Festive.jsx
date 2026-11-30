@@ -135,19 +135,20 @@ export function SleighFlyby({ onFly, crew = [] }) {
     return () => clearTimeout(timer)
   }, [onFly])
   if (!flying) return null
-  return <Sleigh key={flying} crew={crew} />
+  return <Sleigh key={flying} crew={crew} flight={flying} />
 }
 
 // Three pullers for this flight: random pictures from the crew (repeating if
-// there are fewer than 3), or reindeer when there's no crew.
-function pickPullers(crew) {
-  if (crew.length === 0) return null
+// there are fewer than 3), or null for reindeer. The first flight is always
+// reindeer, and about 1 in 3 after that.
+function pickPullers(crew, flight) {
+  if (crew.length === 0 || flight === 1 || Math.random() < 1 / 3) return null
   const pool = [...crew].sort(() => Math.random() - 0.5)
   return [0, 1, 2].map((i) => pool[i % pool.length])
 }
 
-function Sleigh({ crew }) {
-  const [pullers] = useState(() => pickPullers(crew))
+function Sleigh({ crew, flight }) {
+  const [pullers] = useState(() => pickPullers(crew, flight))
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
