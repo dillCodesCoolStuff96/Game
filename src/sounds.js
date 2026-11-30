@@ -196,3 +196,15 @@ export function playBoom(big = false) {
   rumble.connect(filter).connect(rumbleGain).connect(ctx.destination)
   rumble.start(start)
 }
+
+// A recorded clip from public/sounds (e.g. your own voices). Missing files or
+// blocked autoplay are ignored, so the game works without them.
+export function playClip(name, volume = 1) {
+  try {
+    const clip = new Audio(`/sounds/${name}`)
+    clip.volume = volume
+    clip.play().catch(() => {})
+  } catch {
+    // No audio support: skip it.
+  }
+}

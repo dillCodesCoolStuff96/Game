@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAlarm, playBoom, playDing, playJackpot, playReel, playTick } from '../sounds.js'
+import { playAlarm, playBoom, playClip, playDing, playJackpot, playReel, playTick } from '../sounds.js'
 import {
   chooseBonus,
   closeWheel,
@@ -263,14 +263,16 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
   }, [wheel.status, slices.length])
 
   // Announce the wheel when it first appears.
-  // A boom as each word of SPIN... THE... WHEEEEL!!!!! drops (timed to the CSS).
+  // A boom as each word of SPIN... THE... WHEEEEL!!!!! drops (timed to the CSS),
+  // plus the crowd yelling it if public/sounds/spin.mp3, the.mp3, wheel.mp3 exist.
   useEffect(() => {
     if (wheel.status !== 'ready') return
-    const timers = [
-      setTimeout(() => playBoom(), 0),
-      setTimeout(() => playBoom(), 800),
-      setTimeout(() => playBoom(true), 1600),
-    ]
+    const word = (ms, clip, big = false) =>
+      setTimeout(() => {
+        playBoom(big)
+        playClip(clip)
+      }, ms)
+    const timers = [word(0, 'spin.mp3'), word(800, 'the.mp3'), word(1600, 'wheel.mp3', true)]
     return () => timers.forEach(clearTimeout)
   }, [wheel.status])
 
