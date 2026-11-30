@@ -29,6 +29,7 @@ import BuzzList from './BuzzList.jsx'
 import SpotDiffImages from './SpotDiffImages.jsx'
 import TeamSidebar from './TeamSidebar.jsx'
 import { WheelTV } from './Wheel.jsx'
+import { Snowfall, StringLights } from './Festive.jsx'
 import { wheelChance } from '../wheel.js'
 
 // A buzz still waiting for the host's verdict (not timed out or judged).
@@ -233,6 +234,7 @@ export default function HostScreen({ code }) {
 
   return (
     <div className="tv">
+      <Snowfall />
       <TeamSidebar code={code} state={state} refresh={refresh} />
 
       <main className="tv-main">
@@ -251,12 +253,15 @@ export default function HostScreen({ code }) {
               )}
             </h2>
             {board ? (
+              <>
+              <StringLights />
               <BoardView
                 board={board}
                 played={state.played}
                 onPick={actions.pick}
                 onReopen={(q) => actions.reopen(questions.get(q.id))}
               />
+              </>
             ) : (
               <p className="muted">Loading board…</p>
             )}
