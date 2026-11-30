@@ -2233,7 +2233,20 @@ input[type='file'] {
   background: #fff;
 }
 
+/* Tiles show the whole head: the cartoon is sized so its head (about the
+   top 55%) fills the tile height, centred, with white either side. */
+.match3-tile.face .match3-face img {
+  position: absolute;
+  top: -3%;
+  left: 50%;
+  width: auto;
+  height: 175%;
+  object-fit: unset;
+  transform: translateX(-50%);
+}
+
 .match3-tile.face .match3-face {
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: 10px;
