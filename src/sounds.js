@@ -162,3 +162,37 @@ export function playTick() {
   knock.start(start)
   knock.stop(start + 0.07)
 }
+
+// Deep cinematic boom (a falling sub-bass thump plus a rumble of low noise).
+// `big` makes it longer and louder, for the last word.
+export function playBoom(big = false) {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime
+  const length = big ? 1.4 : 0.8
+
+  const thump = ctx.createOscillator()
+  const thumpGain = ctx.createGain()
+  thump.type = 'sine'
+  thump.frequency.setValueAtTime(big ? 130 : 110, start)
+  thump.frequency.exponentialRampToValueAtTime(32, start + length)
+  thumpGain.gain.setValueAtTime(big ? 0.9 : 0.7, start)
+  thumpGain.gain.exponentialRampToValueAtTime(0.001, start + length)
+  thump.connect(thumpGain).connect(ctx.destination)
+  thump.start(start)
+  thump.stop(start + length)
+
+  const samples = Math.floor(ctx.sampleRate * length)
+  const buffer = ctx.createBuffer(1, samples, ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < samples; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / samples) ** 2
+  const rumble = ctx.createBufferSource()
+  rumble.buffer = buffer
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = big ? 500 : 350
+  const rumbleGain = ctx.createGain()
+  rumbleGain.gain.value = big ? 0.8 : 0.55
+  rumble.connect(filter).connect(rumbleGain).connect(ctx.destination)
+  rumble.start(start)
+}

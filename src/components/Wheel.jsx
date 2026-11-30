@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAlarm, playBuzzer, playDing, playJackpot, playReel, playTick } from '../sounds.js'
+import { playAlarm, playBoom, playDing, playJackpot, playReel, playTick } from '../sounds.js'
 import {
   chooseBonus,
   closeWheel,
@@ -263,8 +263,15 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
   }, [wheel.status, slices.length])
 
   // Announce the wheel when it first appears.
+  // A boom as each word of SPIN... THE... WHEEEEL!!!!! drops (timed to the CSS).
   useEffect(() => {
-    if (wheel.status === 'ready') playBuzzer()
+    if (wheel.status !== 'ready') return
+    const timers = [
+      setTimeout(() => playBoom(), 0),
+      setTimeout(() => playBoom(), 800),
+      setTimeout(() => playBoom(true), 1600),
+    ]
+    return () => timers.forEach(clearTimeout)
   }, [wheel.status])
 
   // Boosted labels show once the multiplier has flown over (or straight away
