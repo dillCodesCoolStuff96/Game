@@ -1499,7 +1499,7 @@ button:disabled {
 
 .spotdiff-frame img {
   max-width: 100%;
-  max-height: 52vh;
+  max-height: 60vh;
   border-radius: 10px;
   user-select: none;
 }
@@ -1552,7 +1552,9 @@ button:disabled {
 }
 
 .question-view.with-spotdiff {
-  gap: 16px;
+  gap: 12px;
+  /* The pictures get the full width of the TV, not the usual 1200px cap. */
+  max-width: none;
 }
 
 .question-view.with-spotdiff .question-prompt {
