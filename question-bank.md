@@ -49,3 +49,14 @@ Michigan left 1907–1917 and came back; it's listed by its first join, 1896.
 - **Pop culture:** She won the very first season of American Idol in 2002. → *Who is Kelly Clarkson?*
 - **Pop culture:** The family dog on Full House was named this. → *What is Comet?*
 - **Pop culture (all-play, list):** Name the 5 original members of One Direction. Key: `Harry Styles/Harry`, `Niall Horan/Niall`, `Liam Payne/Liam`, `Louis Tomlinson/Louis`, `Zayn Malik/Zayn`.
+- **Geography:** It's the only U.S. state that borders exactly one other state. → *What is Maine?*
+- **Geography:** At about 0.17 square miles, it's the smallest country in the world. → *What is Vatican City?*
+- **Sports/current events:** In July 2026 at MetLife Stadium in New Jersey, this country beat Messi's Argentina 1-0 in extra time to win the World Cup. → *What is Spain?*
+- **Current events:** In 2025, Chicago's Robert Prevost became the first American pope, choosing this papal name. → *What is Leo XIV?*
+- **Trivia:** It's the only letter of the alphabet that doesn't appear in the name of any U.S. state. → *What is Q?*
+- **History:** This country gave the Statue of Liberty to the United States. → *What is France?*
+- **Science:** Its chemical symbol on the periodic table is Au. → *What is gold?*
+- **Cars:** This Italian car brand's logo is a black prancing horse on a yellow shield. → *What is Ferrari?*
+- **Cars:** Toyota launched this luxury brand in 1989. → *What is Lexus?*
+- **Cars (hard):** The six stars in Subaru's logo represent this star cluster. → *What is the Pleiades?*
+- **Cars (hard):** This German automaker's name is the Latin word for "listen." → *What is Audi?*
