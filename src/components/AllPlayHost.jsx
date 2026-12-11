@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allPlayStage, suggestVerdicts, tally, useNow, verdict } from '../allplay.js'
-import { playAlarm } from '../sounds.js'
+import { playAlarm, playMoment } from '../sounds.js'
 import { awardAllPlay, setAllPlayTimer } from '../storage.js'
 import { teamColor } from '../teamColors.js'
 
@@ -41,7 +41,7 @@ export default function AllPlayHost({ question, state, run, controls }) {
   // Alarm when the countdown hits zero.
   const lastStage = useRef(stage)
   useEffect(() => {
-    if (lastStage.current === 'answering' && stage === 'locked') playAlarm()
+    if (lastStage.current === 'answering' && stage === 'locked') playMoment('timesup', playAlarm)
     lastStage.current = stage
   }, [stage])
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { navigate } from '../nav.js'
-import { playBlip, playBuzzer, playJingle } from '../sounds.js'
+import { playBlip, playBuzzer, playJingle, playMoment, playUrl, setMomentSounds } from '../sounds.js'
 import {
   backToBoard,
   closeBuzzers,
@@ -9,6 +9,7 @@ import {
   loadBoard,
   loadBonusDecks,
   loadSleighCrew,
+  loadSounds,
   loadWheel,
   openBuzzers,
   reopenQuestion,
@@ -59,9 +60,18 @@ export default function HostScreen({ code }) {
   }, [christmas])
   const [showWinner, setShowWinner] = useState(false)
 
+  // Soundboard: the admin phone sets room.sound_cue; play each new one.
+  const lastCue = useRef(undefined)
+  const cue = room?.sound_cue
+  useEffect(() => {
+    if (lastCue.current !== undefined && cue?.id && cue.id !== lastCue.current) playUrl(cue.url)
+    lastCue.current = cue?.id ?? null
+  }, [cue?.id, cue?.url])
+
   useEffect(() => {
     if (!room?.board_id) return
     loadSleighCrew(room.board_id).then(setSleighCrew)
+    loadSounds(room.board_id).then((sounds) => setMomentSounds(sounds.moments))
     Promise.all([loadBoard(room.board_id), loadWheel(room.board_id), loadBonusDecks(room.board_id)])
       .then(([nextBoard, nextWheel, nextDecks]) => {
         setBoard(nextBoard)
@@ -99,7 +109,7 @@ export default function HostScreen({ code }) {
     // when nobody else is waiting) goes straight on the clock.
     const first = buzzes.findIndex(waiting)
     if (first !== -1 && fresh.includes(buzzes[first]) && timer.current?.status !== 'running') {
-      playBuzzer()
+      playMoment('buzz', playBuzzer)
       if (christmasRef.current) playJingle(2)
       timer.start(first, question?.answer_seconds)
     } else playBlip()
@@ -143,6 +153,7 @@ export default function HostScreen({ code }) {
       const { id, team_id: teamId } = buzzes[judgeIndex]
       run(async () => {
         await judgeAnswer(id, true)
+        playMoment('correct')
         if (christmas) playJingle()
         // Sometimes a correct answer lands the team on the wheel.
         const value = question?.value ?? 0
@@ -161,6 +172,7 @@ export default function HostScreen({ code }) {
     wrong: () => {
       if (judgeIndex === -1) return
       timer.stop()
+      playMoment('wrong')
       run(() => judgeAnswer(buzzes[judgeIndex].id, false))
     },
     reveal: () => {
@@ -414,7 +426,14 @@ export default function HostScreen({ code }) {
                 +
               </button>
             </span>
-            <button type="button" className="secondary" onClick={() => setShowWinner(true)}>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                playMoment('winner')
+                setShowWinner(true)
+              }}
+            >
               🏆 Crown the winner
             </button>
             <button

@@ -253,3 +253,46 @@ export function playUnwrap() {
   tone(ctx, { type: 'sine', frequency: 660, start: start + 0.3, duration: 0.12, volume: 0.15 })
   tone(ctx, { type: 'sine', frequency: 990, start: start + 0.38, duration: 0.2, volume: 0.15 })
 }
+
+// ---------- Recorded / chosen sounds for game moments ----------
+
+// Moments that can have their own sound (recorded in Set up questions).
+// Anything without one keeps the built-in sound.
+export const MOMENTS = [
+  ['buzz', 'First buzz-in'],
+  ['correct', 'Correct answer'],
+  ['wrong', 'Wrong answer'],
+  ['timesup', "Time's up"],
+  ['wheel', 'Wheel comes up'],
+  ['wheel_land', 'Wheel stops'],
+  ['bonus', 'Bonus game offered'],
+  ['break_even', 'Bonus game break even'],
+  ['bonus_room', 'Bonus room opens'],
+  ['bonus_room_win', 'Bonus room three of a kind'],
+  ['winner', 'Crown the winner'],
+]
+
+let momentSounds = {}
+
+// The TV loads the board's moment sounds once and registers them here.
+export function setMomentSounds(moments) {
+  momentSounds = moments ?? {}
+}
+
+// Plays a clip from a full URL. Errors (missing file, blocked autoplay) are ignored.
+export function playUrl(url, volume = 1) {
+  try {
+    const clip = new Audio(url)
+    clip.volume = volume
+    clip.play().catch(() => {})
+  } catch {
+    // No audio support.
+  }
+}
+
+// A moment happened: play its recording if there is one, otherwise `fallback`.
+export function playMoment(key, fallback) {
+  const url = momentSounds[key]
+  if (url) playUrl(url)
+  else fallback?.()
+}

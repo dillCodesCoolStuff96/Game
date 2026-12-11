@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playBlip, playBuzzer, playDing } from '../sounds.js'
+import { playBlip, playBuzzer, playDing, playMoment } from '../sounds.js'
 import { closeMatch3, pickMatch3Tile } from '../storage.js'
 import { teamColor } from '../teamColors.js'
 
@@ -77,7 +77,7 @@ function useFlipSounds(match3) {
   const flips = useRef(match3.revealed.length)
   useEffect(() => {
     if (match3.revealed.length > flips.current) {
-      if (match3.status === 'done') playDing()
+      if (match3.status === 'done') playMoment('bonus_room_win', playDing)
       else playBlip()
     }
     flips.current = match3.revealed.length
@@ -92,7 +92,7 @@ export function Match3TV({ room, teams, run }) {
   useFlipSounds(match3)
 
   useEffect(() => {
-    playBuzzer()
+    playMoment('bonus_room', playBuzzer)
   }, [])
 
   useEffect(() => {

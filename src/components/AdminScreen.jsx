@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { bonusItem } from '../bonus.js'
-import { loadBoard, loadBonusDecks } from '../storage.js'
+import { cueSound, loadBoard, loadBonusDecks, loadSounds } from '../storage.js'
 import { useRoom } from '../useRoom.js'
 import SpotDiffImages from './SpotDiffImages.jsx'
 
@@ -9,12 +9,14 @@ export default function AdminScreen({ code }) {
   const { status, state, error } = useRoom(code)
   const [board, setBoard] = useState(null)
   const [decks, setDecks] = useState([])
+  const [soundboard, setSoundboard] = useState([])
   const boardId = state?.room.board_id
 
   useEffect(() => {
     if (!boardId) return
     loadBoard(boardId).then(setBoard)
     loadBonusDecks(boardId).then(setDecks)
+    loadSounds(boardId).then((s) => setSoundboard(s.board ?? []))
   }, [boardId])
 
   // Keep the phone from dimming and locking mid-game (where supported).
@@ -45,6 +47,7 @@ export default function AdminScreen({ code }) {
     const item = bonusItem(bonus, decks.find((d) => d.id === bonus.deck_id))
     return (
       <div className="admin">
+        <Soundboard items={soundboard} roomId={state.room.id} />
         <div className="admin-stack">
           <p className="muted">{bonus.name}</p>
           {item ? (
@@ -64,6 +67,7 @@ export default function AdminScreen({ code }) {
 
   return (
     <div className="admin">
+      <Soundboard items={soundboard} roomId={state.room.id} />
       {question ? (
         <div className="admin-stack">
           {/* For spot the difference, the circled pictures are the answer. */}
@@ -73,6 +77,30 @@ export default function AdminScreen({ code }) {
       ) : (
         <p className="muted">Waiting for a question…</p>
       )}
+    </div>
+  )
+}
+
+// Soundboard buttons: tap one and it plays on the TV.
+function Soundboard({ items, roomId }) {
+  const [last, setLast] = useState(null)
+  if (items.length === 0) return null
+  return (
+    <div className="admin-soundboard">
+      {items.map((item) => (
+        <button
+          key={item.url}
+          type="button"
+          className={last === item.url ? 'sent' : ''}
+          onClick={() => {
+            navigator.vibrate?.(30)
+            setLast(item.url)
+            cueSound(roomId, item.url).catch(() => setLast(null))
+          }}
+        >
+          {item.label}
+        </button>
+      ))}
     </div>
   )
 }

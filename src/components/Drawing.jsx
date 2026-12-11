@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { allPlayStage, useNow } from '../allplay.js'
 import { dealMissingPrompts, drawingPrompt } from '../drawing.js'
-import { playAlarm, playBlip, playBuzzer } from '../sounds.js'
+import { playAlarm, playBlip, playBuzzer, playMoment } from '../sounds.js'
 import {
   awardAllPlay,
   judgeDrawings,
@@ -69,7 +69,7 @@ export default function DrawingHost({ question, state, run, controls }) {
   // Alarm when time runs out.
   const lastStage = useRef(stage)
   useEffect(() => {
-    if (lastStage.current === 'answering' && stage === 'locked') playAlarm()
+    if (lastStage.current === 'answering' && stage === 'locked') playMoment('timesup', playAlarm)
     lastStage.current = stage
   }, [stage])
 

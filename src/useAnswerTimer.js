@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAlarm } from './sounds.js'
+import { playAlarm, playMoment } from './sounds.js'
 
 function savedSeconds() {
   try {
@@ -31,7 +31,7 @@ export function useAnswerTimer(round, onExpire) {
       if (t >= current.endsAt) {
         clearInterval(id)
         setTimer((prev) => (prev === current ? { ...prev, status: 'expired' } : prev))
-        playAlarm()
+        playMoment('timesup', playAlarm)
         expireHandler.current?.(current.index)
       }
     }, 100)

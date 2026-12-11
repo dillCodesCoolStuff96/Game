@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAlarm, playBoom, playClip, playDing, playJackpot, playReel, playTick } from '../sounds.js'
+import { playAlarm, playBoom, playClip, playDing, playJackpot, playMoment, playReel, playTick } from '../sounds.js'
 import {
   chooseBonus,
   closeWheel,
@@ -242,7 +242,7 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
     }
     // Apply the slice once the wheel stops.
     at(SPIN_MS + 200, () => {
-      playDing()
+      playMoment('wheel_land', playDing)
       run(() => resolveWheel(room.id))
     })
     return () => timers.forEach(clearTimeout)
@@ -288,6 +288,7 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
         playBoom(big)
         playClip(clip)
       }, ms)
+    playMoment('wheel')
     const timers = [word(0, 'spin.mp3'), word(800, 'the.mp3'), word(1600, 'wheel.mp3', true)]
     return () => timers.forEach(clearTimeout)
   }, [wheel.status])

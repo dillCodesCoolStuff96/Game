@@ -567,6 +567,33 @@ export async function setDrawingAssignments(room, assignments) {
 // ---------- Bonus room (match 3) ----------
 
 // The board's bonus room setup: { symbols: [{ emoji, points, count }] }.
+// Sounds: { moments: { key: url }, board: [{ label, url }] } (migration 025).
+export async function loadSounds(boardId) {
+  const { data, error } = await supabase.from('boards').select('sounds').eq('id', boardId).single()
+  if (error) return {}
+  return data.sounds ?? {}
+}
+
+export async function saveSounds(boardId, sounds) {
+  unwrap(await supabase.from('boards').update({ sounds }).eq('id', boardId))
+}
+
+// Uploads a recording (Blob) or audio file into the host's folder; returns its URL.
+export async function uploadSound(blob) {
+  const { data } = await supabase.auth.getSession()
+  const type = (blob.type || 'audio/webm').split(';')[0]
+  const extension = { 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-m4a': 'm4a' }[type] || 'webm'
+  const path = `${data.session.user.id}/sounds/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`
+  unwrap(await supabase.storage.from('question-images').upload(path, blob, { contentType: type }))
+  return supabase.storage.from('question-images').getPublicUrl(path).data.publicUrl
+}
+
+// Admin phone: play a soundboard clip on the TV.
+export async function cueSound(roomId, url) {
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+  unwrap(await supabase.from('rooms').update({ sound_cue: { url, id } }).eq('id', roomId))
+}
+
 // Sleigh crew: image URLs that pull Santa's sleigh (Christmas mode).
 // Boards from before migration 023 have no crew.
 export async function loadSleighCrew(boardId) {

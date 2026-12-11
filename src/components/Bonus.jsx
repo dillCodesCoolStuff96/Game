@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNow } from '../allplay.js'
 import { bonusItem } from '../bonus.js'
-import { playAlarm, playBlip, playBreakEven, playBuzzer } from '../sounds.js'
+import { playAlarm, playBlip, playBreakEven, playBuzzer, playMoment } from '../sounds.js'
 import {
   bonusChoose,
   bonusFinish,
@@ -78,7 +78,7 @@ export function BonusTV({ room, teams, decks, run }) {
     if (bonus.status !== 'playing' || outOfItems || remaining <= 0 || flash) return
     if (isCorrect && breakEven && correct + 1 === breakEven) {
       // They've won back what they traded: alarm and confetti.
-      playBreakEven()
+      playMoment('break_even', playBreakEven)
       setParty(true)
       clearTimeout(partyTimer.current)
       partyTimer.current = setTimeout(() => setParty(false), 3200)
@@ -102,13 +102,13 @@ export function BonusTV({ room, teams, decks, run }) {
     if (bonus.status !== 'playing' || finished.current) return
     if (remaining > 0 && !outOfItems) return
     finished.current = true
-    if (remaining <= 0) playAlarm()
+    if (remaining <= 0) playMoment('timesup', playAlarm)
     // A moment for the last mark to reach the server before scoring.
     setTimeout(() => run(() => bonusFinish(room.id)), 600)
   }, [bonus.status, remaining, outOfItems, room.id, run])
 
   useEffect(() => {
-    if (bonus.status === 'offer') playBuzzer()
+    if (bonus.status === 'offer') playMoment('bonus', playBuzzer)
   }, [bonus.status])
 
   useEffect(() => {

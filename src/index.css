@@ -51,6 +51,96 @@ body {
   background-attachment: fixed;
 }
 
+/* ---------- Sounds ---------- */
+
+.sound-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sound-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.sound-label {
+  flex: 1 1 200px;
+  font-weight: 700;
+}
+
+.sound-new input {
+  flex: 1 1 200px;
+  width: auto;
+  min-height: 40px;
+}
+
+.sound-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.small-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.file-button.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.small-button.recording {
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+
+/* Soundboard sits under the answer on the admin phone. */
+.admin-soundboard {
+  order: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-soundboard button {
+  min-height: 56px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+}
+
+.admin-soundboard button:active,
+.admin-soundboard button.sent {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
 /* ---------- Christmas dressing ---------- */
 /* Bits that only show in one mode. */
 .festive-only {
@@ -1231,6 +1321,7 @@ button:disabled {
 
 .admin {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100dvh;
