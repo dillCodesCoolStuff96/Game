@@ -38,10 +38,11 @@ export function useAnswerTimer(round, onExpire) {
     return () => clearInterval(id)
   }, [current])
 
-  function start(index) {
+  // `override` (seconds) replaces the usual time for this one question.
+  function start(index, override = null) {
     const t = Date.now()
     setNow(t)
-    setTimer({ round, index, endsAt: t + seconds * 1000, status: 'running' })
+    setTimer({ round, index, endsAt: t + (override || seconds) * 1000, status: 'running' })
   }
 
   function stop() {

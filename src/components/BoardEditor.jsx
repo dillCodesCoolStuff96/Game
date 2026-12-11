@@ -191,6 +191,8 @@ function QuestionForm({ question, category, onDone }) {
   const [imageUrl, setImageUrl] = useState(question.image_url ?? '')
   const [fuzzy, setFuzzy] = useState(Boolean(question.fuzzy_seconds))
   const [fuzzySeconds, setFuzzySeconds] = useState(question.fuzzy_seconds ?? 20)
+  // Answer time just for this question; '' = the TV's usual time.
+  const [answerSeconds, setAnswerSeconds] = useState(question.answer_seconds ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -226,7 +228,16 @@ function QuestionForm({ question, category, onDone }) {
 
   // The columns saved for the chosen question type.
   function fields() {
-    const base = { prompt, answer, allplay: null, spotdiff: null, image_url: null, fuzzy_seconds: null }
+    const base = {
+      prompt,
+      answer,
+      allplay: null,
+      spotdiff: null,
+      image_url: null,
+      fuzzy_seconds: null,
+      // Buzz-in questions (incl. spot the difference) can have their own answer time.
+      answer_seconds: (mode === 'buzz' || mode === 'spotdiff') && answerSeconds ? Number(answerSeconds) : null,
+    }
     if (mode === 'drawing') {
       return {
         ...base,
@@ -343,6 +354,26 @@ function QuestionForm({ question, category, onDone }) {
         </label>
       )}
     </div>
+  )
+
+  const answerTime = (mode === 'buzz' || mode === 'spotdiff') && (
+    <label className="check">
+      <span>
+        Answer time for this question:{' '}
+        <input
+          type="number"
+          className="inline-number"
+          min="1"
+          max="60"
+          placeholder="usual"
+          value={answerSeconds}
+          onChange={(e) =>
+            setAnswerSeconds(e.target.value === '' ? '' : Math.min(60, Math.max(1, Number(e.target.value) || 1)))
+          }
+        />{' '}
+        seconds (leave empty for the usual time)
+      </span>
+    </label>
   )
 
   const promptPlaceholder = {
@@ -545,6 +576,7 @@ function QuestionForm({ question, category, onDone }) {
       )}
 
       {picture}
+      {answerTime}
 
       {mode !== 'drawing' && (
         <label className="field">

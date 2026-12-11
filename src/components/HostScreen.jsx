@@ -101,7 +101,7 @@ export default function HostScreen({ code }) {
     if (first !== -1 && fresh.includes(buzzes[first]) && timer.current?.status !== 'running') {
       playBuzzer()
       if (christmasRef.current) playJingle(2)
-      timer.start(first)
+      timer.start(first, question?.answer_seconds)
     } else playBlip()
     // Only new buzzes should trigger this, not timer re-renders.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -176,7 +176,7 @@ export default function HostScreen({ code }) {
     // skipped without a penalty (and may buzz again).
     timeNext: () => {
       const skipped = onClock && waiting(onClock) ? onClock : null
-      if (nextIndex !== -1) timer.start(nextIndex)
+      if (nextIndex !== -1) timer.start(nextIndex, question?.answer_seconds)
       else timer.stop()
       if (skipped) run(() => expireBuzz(skipped.id))
     },
@@ -403,6 +403,9 @@ export default function HostScreen({ code }) {
                 −
               </button>
               <strong>{timer.seconds}s</strong>
+              {question?.answer_seconds && (
+                <span className="muted small">(this question: {question.answer_seconds}s)</span>
+              )}
               <button
                 type="button"
                 aria-label="More time"
