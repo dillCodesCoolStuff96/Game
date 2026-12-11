@@ -491,7 +491,16 @@ function QuestionView({ question, phase, state, timer }) {
       </p>
       <p className={`question-prompt ${phase === 'answer' ? 'small' : ''}`}>{question.prompt}</p>
       {question.spotdiff ? (
-        <SpotDiffImages spotdiff={question.spotdiff} reveal={phase === 'answer'} />
+        <>
+          {/* How many to find, from the markers set up in the editor. */}
+          {question.spotdiff.spots?.length > 0 && (
+            <p className="spotdiff-count">
+              Find <strong>{question.spotdiff.spots.length}</strong>{' '}
+              {question.spotdiff.spots.length === 1 ? 'difference' : 'differences'}
+            </p>
+          )}
+          <SpotDiffImages spotdiff={question.spotdiff} reveal={phase === 'answer'} />
+        </>
       ) : question.image_url && question.fuzzy_seconds ? (
         <FuzzyPicture
           key={question.id}
