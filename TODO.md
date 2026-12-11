@@ -18,7 +18,7 @@
 - [x] Sports column (bowls question with 8s answer time; Big Ten all-play saved in question-bank.md)
 - [ ] ???? column
 - [ ] Misc. column
-- [ ] Spot the Diff column (Dillon's image pairs)
+- [ ] Spot the Diff column: 100 + 200 done; 300 (ski lodge), 400 (Lions vs Bears), 500 (workshop) still to make. Prompts in spot-the-diff-prompts.md
 - [ ] Hangouts Who Said It? column (Dillon)
 - [ ] Final Jeopardy questions (REMINDER from Dillon). Note: there's no final round in the app yet (wagers on phones, secret answers, reveal) - decide whether to build it or run it on paper
 - [ ] Re-check the sports win % question the week of Dec 19
