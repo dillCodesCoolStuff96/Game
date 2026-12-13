@@ -7,6 +7,7 @@ import Match3Editor from './Match3Editor.jsx'
 import SleighEditor from './SleighEditor.jsx'
 import SoundsEditor from './SoundsEditor.jsx'
 import HotSeatEditor from './HotSeatEditor.jsx'
+import FinalEditor from './FinalEditor.jsx'
 import SpotDiffImages from './SpotDiffImages.jsx'
 import WheelEditor from './WheelEditor.jsx'
 
@@ -94,6 +95,7 @@ export default function BoardEditor() {
           {boardId && <BonusEditor boardId={boardId} />}
           {boardId && <Match3Editor boardId={boardId} />}
           {boardId && <SleighEditor boardId={boardId} />}
+          {boardId && <FinalEditor boardId={boardId} />}
           {boardId && <HotSeatEditor boardId={boardId} />}
           {boardId && <SoundsEditor boardId={boardId} />}
         </>

@@ -51,6 +51,9 @@ export const LIBRARY = {
   malecheer: { name: 'Male "yes!" cheer', url: mixkit(2012) },
   dingdong: { name: 'Ding dong', url: mixkit(109) },
   countdown: { name: 'Simple countdown', url: mixkit(921) },
+  suspensetimer: { name: 'Game show suspense timer (54s)', url: mixkit(665) },
+  suspensewait: { name: 'Game show suspense waiting (41s)', url: mixkit(667) },
+  funsuspense: { name: 'Game show fun suspense (44s)', url: mixkit(942) },
 }
 
 // Options offered for each moment (first = the default).
@@ -69,6 +72,8 @@ export const MOMENT_OPTIONS = {
   winner: ['crowdcheer', 'whistlecheer', 'clapping', 'builtin'],
   hotseat: ['drumsappear', 'drums', 'fanfare', 'builtin'],
   santa: ['builtin', 'chimes', 'fanfare'],
+  final: ['drumsappear', 'fanfare', 'drums', 'builtin'],
+  final_think: ['suspensetimer', 'suspensewait', 'funsuspense', 'builtin'],
 }
 
 // Library sounds that make good soundboard buttons.

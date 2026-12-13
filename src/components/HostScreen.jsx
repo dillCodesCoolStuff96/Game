@@ -8,6 +8,7 @@ import {
   judgeAnswer,
   loadBoard,
   loadBonusDecks,
+  loadFinal,
   loadHotSeat,
   loadSleighCrew,
   loadSounds,
@@ -18,6 +19,7 @@ import {
   showQuestion,
   startBonus,
   setChristmas,
+  startFinal,
   startHotSeat,
   startSanta,
   startWheel,
@@ -39,6 +41,7 @@ import { HotSeatTV } from './HotSeat.jsx'
 import { hotSeatChance, newHotSeat, openHotSeatQuestions } from '../hotseat.js'
 import { SANTA_DELAY_MS, SANTA_VISITS, pickSantaSquares, santaChance } from '../santa.js'
 import { SantaArrival } from './Santa.jsx'
+import { FinalTV } from './FinalJeopardy.jsx'
 import { SleighFlyby, Snowfall, SnowPile, StringLights, WinnerOverlay } from './Festive.jsx'
 import { remember, useChristmasClass } from '../theme.js'
 import { wheelChance } from '../wheel.js'
@@ -56,6 +59,7 @@ export default function HostScreen({ code }) {
   const [bonusDecks, setBonusDecks] = useState([])
   const [sleighCrew, setSleighCrew] = useState([])
   const [hotSeatSetup, setHotSeatSetup] = useState({})
+  const [finalSetup, setFinalSetup] = useState({})
   const [soundboard, setSoundboard] = useState([])
 
   // Keyboard soundboard: 1-9 and 0 play soundboard clips 1-10, any time
@@ -98,6 +102,7 @@ export default function HostScreen({ code }) {
     if (!room?.board_id) return
     loadSleighCrew(room.board_id).then(setSleighCrew)
     loadHotSeat(room.board_id).then(setHotSeatSetup)
+    loadFinal(room.board_id).then(setFinalSetup)
     loadSounds(room.board_id).then((sounds) => {
       setMomentSounds(sounds)
       setSoundboard(sounds.board ?? [])
@@ -275,7 +280,7 @@ export default function HostScreen({ code }) {
     function onKey(event) {
       if (!room || event.target.closest?.('input, textarea')) return
       // The wheel, bonus game and hot seat have their own keys.
-      if (room.wheel || room.bonus || room.match3 || room.hotseat) return
+      if (room.wheel || room.bonus || room.match3 || room.hotseat || room.final) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
       // All-play questions handle their own keys (see AllPlayHost).
       const inQuestion = room.phase === 'question' && !isAllPlay
@@ -512,6 +517,19 @@ export default function HostScreen({ code }) {
               type="button"
               className="secondary"
               onClick={() => {
+                const cats = (finalSetup.categories ?? []).filter((c) => c.name?.trim() && c.prompt?.trim())
+                if (!cats.length) return setActionError('Add your Final Jeopardy categories in Set up questions first')
+                const all = (finalSetup.categories ?? []).filter((c) => c.name?.trim() && c.prompt?.trim())
+                const choice = Math.floor(Math.random() * all.length)
+                run(() => startFinal(room.id, { status: 'pick', options: all.map((c) => c.name), choice }))
+              }}
+            >
+              🎯 Final Jeopardy
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
                 playMoment('winner')
                 setShowWinner(true)
               }}
@@ -543,6 +561,19 @@ export default function HostScreen({ code }) {
             slices={room.wheel.slices ?? wheelSetup.slices}
             decks={bonusDecks}
             run={run}
+          />
+        )}
+        {room.final && (
+          <FinalTV
+            room={room}
+            teams={teams}
+            entries={state.finalEntries ?? []}
+            setup={{ categories: (finalSetup.categories ?? []).filter((c) => c.name?.trim() && c.prompt?.trim()) }}
+            run={run}
+            onCrown={() => {
+              playMoment('winner')
+              setShowWinner(true)
+            }}
           />
         )}
         {room.hotseat && (

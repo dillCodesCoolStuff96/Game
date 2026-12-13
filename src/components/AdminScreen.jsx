@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { bonusItem } from '../bonus.js'
-import { cueSound, loadBoard, loadBonusDecks, loadHotSeat, loadSounds } from '../storage.js'
+import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds } from '../storage.js'
 import { useRoom } from '../useRoom.js'
 import SpotDiffImages from './SpotDiffImages.jsx'
 
@@ -11,6 +11,7 @@ export default function AdminScreen({ code }) {
   const [decks, setDecks] = useState([])
   const [soundboard, setSoundboard] = useState([])
   const [hotSeatSetup, setHotSeatSetup] = useState({})
+  const [finalSetup, setFinalSetup] = useState({})
   const boardId = state?.room.board_id
 
   useEffect(() => {
@@ -19,6 +20,7 @@ export default function AdminScreen({ code }) {
     loadBonusDecks(boardId).then(setDecks)
     loadSounds(boardId).then((s) => setSoundboard(s.board ?? []))
     loadHotSeat(boardId).then(setHotSeatSetup)
+    loadFinal(boardId).then(setFinalSetup)
   }, [boardId])
 
   // Keep the phone from dimming and locking mid-game (where supported).
@@ -44,7 +46,21 @@ export default function AdminScreen({ code }) {
   if (status === 'missing') return <div className="screen">No game found with code {code}.</div>
   if (!state) return <div className="screen muted">{error || 'Loading…'}</div>
 
-  const { bonus, hotseat } = state.room
+  const { bonus, hotseat, final } = state.room
+  if (final && final.status !== 'pick') {
+    const cats = (finalSetup.categories ?? []).filter((c) => c.name?.trim() && c.prompt?.trim())
+    const cat = cats[final.choice]
+    return (
+      <div className="admin">
+        <Soundboard items={soundboard} roomId={state.room.id} />
+        <div className="admin-stack">
+          <p className="muted">🎯 Final Jeopardy: {cat?.name}</p>
+          <p className="muted small">{cat?.prompt}</p>
+          <p className="admin-answer">{cat?.answer || '…'}</p>
+        </div>
+      </div>
+    )
+  }
   if (hotseat && hotseat.status !== 'done') {
     const answer = hotSeatSetup.questions?.[hotseat.index]?.answer
     return (

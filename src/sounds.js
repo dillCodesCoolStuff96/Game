@@ -274,6 +274,8 @@ export const MOMENTS = [
   ['winner', 'Crown the winner'],
   ['hotseat', 'Hot seat'],
   ['santa', "Santa's 2X squares"],
+  ['final', 'Final Jeopardy starts'],
+  ['final_think', 'Final Jeopardy think music'],
 ]
 
 // The board's sounds: { moments: { key: recorded url }, stock: { key: library id } }.

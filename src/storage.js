@@ -121,7 +121,14 @@ export async function loadRoomState(roomId, lastRoom = null) {
 
   const [teams, players, played] = rest
   const [buzzes, answers, drawings] = round
+  // Final Jeopardy wagers/answers (players only get their own team's).
+  let finalEntries = []
+  if (room.final) {
+    const res = await supabase.from('final_entries').select('*').eq('room_id', roomId)
+    finalEntries = res.error ? [] : res.data
+  }
   return {
+    finalEntries,
     room,
     teams: unwrap(teams),
     players: unwrap(players),
@@ -136,7 +143,7 @@ export async function loadRoomState(roomId, lastRoom = null) {
 // (re)connect so a phone waking from sleep catches up.
 export function subscribeRoom(roomId, onChange) {
   const channel = supabase.channel(`room-${roomId}`)
-  for (const table of ['teams', 'players', 'buzzes', 'played_questions', 'allplay_answers', 'drawings']) {
+  for (const table of ['teams', 'players', 'buzzes', 'played_questions', 'allplay_answers', 'drawings', 'final_entries']) {
     channel.on(
       'postgres_changes',
       { event: '*', schema: 'public', table, filter: `room_id=eq.${roomId}` },
@@ -629,6 +636,40 @@ export async function setHotSeat(roomId, hotseat) {
 export async function startSanta(roomId, squares, used) {
   const santa = { id: `${Date.now()}`, squares }
   unwrap(await supabase.from('rooms').update({ santa, santa_used: used }).eq('id', roomId))
+}
+
+// ---------- Final Jeopardy (migration 028) ----------
+
+export async function loadFinal(boardId) {
+  const { data, error } = await supabase.from('boards').select('final').eq('id', boardId).single()
+  if (error) return {}
+  return data.final ?? {}
+}
+
+export async function saveFinal(boardId, final) {
+  unwrap(await supabase.from('boards').update({ final }).eq('id', boardId))
+}
+
+// Host: start (clearing last time's entries) or update the live state; null closes it.
+export async function startFinal(roomId, final) {
+  unwrap(await supabase.rpc('final_clear', { p_room_id: roomId }))
+  unwrap(await supabase.from('rooms').update({ final }).eq('id', roomId))
+}
+
+export async function setFinal(roomId, final) {
+  unwrap(await supabase.from('rooms').update({ final }).eq('id', roomId))
+}
+
+export async function finalWager(roomId, wager) {
+  unwrap(await supabase.rpc('final_wager', { p_room_id: roomId, p_wager: wager }))
+}
+
+export async function finalAnswer(roomId, answer) {
+  unwrap(await supabase.rpc('final_answer', { p_room_id: roomId, p_answer: answer }))
+}
+
+export async function finalJudge(roomId, teamId, correct) {
+  unwrap(await supabase.rpc('final_judge', { p_room_id: roomId, p_team_id: teamId, p_correct: correct }))
 }
 
 // Sleigh crew: image URLs that pull Santa's sleigh (Christmas mode).
