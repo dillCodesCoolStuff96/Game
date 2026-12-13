@@ -594,6 +594,27 @@ export async function cueSound(roomId, url) {
   unwrap(await supabase.from('rooms').update({ sound_cue: { url, id } }).eq('id', roomId))
 }
 
+// Hot seat setup: { base, questions: [{ prompt, answer }] } (migration 026).
+export async function loadHotSeat(boardId) {
+  const { data, error } = await supabase.from('boards').select('hotseat').eq('id', boardId).single()
+  if (error) return {}
+  return data.hotseat ?? {}
+}
+
+export async function saveHotSeat(boardId, hotseat) {
+  unwrap(await supabase.from('boards').update({ hotseat }).eq('id', boardId))
+}
+
+// Host: start a hot seat (and mark its question used for this game).
+export async function startHotSeat(roomId, hotseat, used) {
+  unwrap(await supabase.from('rooms').update({ hotseat, hotseat_used: used }).eq('id', roomId))
+}
+
+// Host: update the live hot seat (null clears it).
+export async function setHotSeat(roomId, hotseat) {
+  unwrap(await supabase.from('rooms').update({ hotseat }).eq('id', roomId))
+}
+
 // Sleigh crew: image URLs that pull Santa's sleigh (Christmas mode).
 // Boards from before migration 023 have no crew.
 export async function loadSleighCrew(boardId) {

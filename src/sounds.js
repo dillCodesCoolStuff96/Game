@@ -270,6 +270,7 @@ export const MOMENTS = [
   ['bonus_room', 'Bonus room opens'],
   ['bonus_room_win', 'Bonus room three of a kind'],
   ['winner', 'Crown the winner'],
+  ['hotseat', 'Hot seat'],
 ]
 
 let momentSounds = {}

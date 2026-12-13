@@ -8,6 +8,7 @@ import {
   judgeAnswer,
   loadBoard,
   loadBonusDecks,
+  loadHotSeat,
   loadSleighCrew,
   loadSounds,
   loadWheel,
@@ -17,6 +18,7 @@ import {
   showQuestion,
   startBonus,
   setChristmas,
+  startHotSeat,
   startWheel,
   undoLastScore,
 } from '../storage.js'
@@ -32,6 +34,8 @@ import BuzzList from './BuzzList.jsx'
 import SpotDiffImages from './SpotDiffImages.jsx'
 import TeamSidebar from './TeamSidebar.jsx'
 import { WheelTV } from './Wheel.jsx'
+import { HotSeatTV } from './HotSeat.jsx'
+import { hotSeatChance, newHotSeat, openHotSeatQuestions } from '../hotseat.js'
 import { SleighFlyby, Snowfall, SnowPile, StringLights, WinnerOverlay } from './Festive.jsx'
 import { remember, useChristmasClass } from '../theme.js'
 import { wheelChance } from '../wheel.js'
@@ -48,6 +52,7 @@ export default function HostScreen({ code }) {
   const [wheelSetup, setWheelSetup] = useState(null)
   const [bonusDecks, setBonusDecks] = useState([])
   const [sleighCrew, setSleighCrew] = useState([])
+  const [hotSeatSetup, setHotSeatSetup] = useState({})
   const [actionError, setActionError] = useState('')
 
   const room = state?.room
@@ -71,6 +76,7 @@ export default function HostScreen({ code }) {
   useEffect(() => {
     if (!room?.board_id) return
     loadSleighCrew(room.board_id).then(setSleighCrew)
+    loadHotSeat(room.board_id).then(setHotSeatSetup)
     loadSounds(room.board_id).then((sounds) => setMomentSounds(sounds.moments))
     Promise.all([loadBoard(room.board_id), loadWheel(room.board_id), loadBonusDecks(room.board_id)])
       .then(([nextBoard, nextWheel, nextDecks]) => {
@@ -138,6 +144,13 @@ export default function HostScreen({ code }) {
     refresh()
   }
 
+  // Starts a hot seat if there's a player and an unused question.
+  async function startHot() {
+    const used = room.hotseat_used ?? []
+    const hot = newHotSeat(state.players, hotSeatSetup, used)
+    if (hot) await startHotSeat(room.id, hot, [...used, hot.index])
+  }
+
   const actions = {
     toggleBuzzers: () =>
       run(() => (room.buzz_open ? closeBuzzers(room.id) : openBuzzers(room))),
@@ -181,7 +194,22 @@ export default function HostScreen({ code }) {
     },
     backToBoard: () => {
       timer.stop()
-      run(() => backToBoard(room.id))
+      run(async () => {
+        await backToBoard(room.id)
+        // Sometimes a hot seat follows (spread so all the questions get used).
+        const used = room.hotseat_used ?? []
+        const left = openHotSeatQuestions(hotSeatSetup, used).length
+        const squares = board ? board.reduce((n, c) => n + c.questions.length, 0) : 0
+        const squaresLeft = squares - state.played.size
+        if (!room.wheel && !room.bonus && !room.match3 && Math.random() < hotSeatChance(left, squaresLeft)) {
+          await startHot()
+        }
+      })
+    },
+    // Hot seat on demand (J).
+    hotseat: () => {
+      if (room.hotseat || room.wheel || room.bonus || room.match3) return
+      run(startHot)
     },
     undo: () => run(() => undoLastScore(room.id)),
     // Time the next team in line. If the team on the clock wasn't judged, they're
@@ -197,8 +225,8 @@ export default function HostScreen({ code }) {
   useEffect(() => {
     function onKey(event) {
       if (!room || event.target.closest?.('input, textarea')) return
-      // The wheel and bonus game have their own keys.
-      if (room.wheel || room.bonus || room.match3) return
+      // The wheel, bonus game and hot seat have their own keys.
+      if (room.wheel || room.bonus || room.match3 || room.hotseat) return
       if (event.ctrlKey || event.metaKey || event.altKey) return
       // All-play questions handle their own keys (see AllPlayHost).
       const inQuestion = room.phase === 'question' && !isAllPlay
@@ -212,6 +240,7 @@ export default function HostScreen({ code }) {
         KeyN: actions.timeNext,
         KeyU: actions.undo,
         KeyH: actions.wheel,
+        KeyJ: actions.hotseat,
       }
       const handler = keys[event.code]
       if (!handler) return
@@ -460,6 +489,14 @@ export default function HostScreen({ code }) {
             teams={teams}
             slices={room.wheel.slices ?? wheelSetup.slices}
             decks={bonusDecks}
+            run={run}
+          />
+        )}
+        {room.hotseat && (
+          <HotSeatTV
+            room={room}
+            teams={teams}
+            odds={wheelSetup?.boost_odds}
             run={run}
           />
         )}

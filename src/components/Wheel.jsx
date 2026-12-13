@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { playAlarm, playBoom, playClip, playDing, playJackpot, playMoment, playReel, playTick } from '../sounds.js'
+import { playAlarm, playBoom, playClip, playDing, playJackpot, playMoment, playReel } from '../sounds.js'
+import { useWheelTicks } from '../useWheelTicks.js'
 import {
   chooseBonus,
   closeWheel,
@@ -25,7 +26,7 @@ const REEL_LOOPS = 3
 const REEL_ROW = 140 // px per number on the reel
 
 // The vertical multiplier reel: 1X..5X repeated, scrolling down to `boost`.
-function MultiplierReel({ boost, phase }) {
+export function MultiplierReel({ boost, phase }) {
   const [go, setGo] = useState(false)
   useEffect(() => {
     const frame = requestAnimationFrame(() => setGo(true))
@@ -57,13 +58,23 @@ function MultiplierReel({ boost, phase }) {
 
 // The wheel drawing. Slice 0 starts at the top and slices go clockwise; the
 // pointer is at the top. `rotation` turns the whole wheel clockwise.
-export function WheelGraphic({ slices, rotation = 0, spinning = false, groupRef = null }) {
+// labelOf / colorOf (slice, index) override the wheel-slice labels and colours
+// (the Hot Seat name wheel uses them); duration is the spin length in ms.
+export function WheelGraphic({
+  slices,
+  rotation = 0,
+  spinning = false,
+  groupRef = null,
+  duration = SPIN_MS,
+  labelOf = sliceLabel,
+  colorOf = sliceColor,
+}) {
   const step = 360 / Math.max(slices.length, 1)
   const point = (angle, radius) => {
     const rad = (angle * Math.PI) / 180
     return [radius * Math.sin(rad), -radius * Math.cos(rad)]
   }
-  const fontSize = slices.length > 12 ? 7 : 9
+  const fontSize = slices.length > 20 ? 5 : slices.length > 12 ? 7 : 9
 
   return (
     <svg className="wheel-graphic" viewBox="-105 -112 210 217" role="img" aria-label="Wheel">
@@ -74,7 +85,7 @@ export function WheelGraphic({ slices, rotation = 0, spinning = false, groupRef 
           // Turn around the wheel centre (0,0 in the viewBox).
           transformBox: 'view-box',
           transformOrigin: '0px 0px',
-          transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(0.12, 0.6, 0.1, 1)` : 'none',
+          transition: spinning ? `transform ${duration}ms cubic-bezier(0.12, 0.6, 0.1, 1)` : 'none',
         }}
       >
         {slices.map((slice, i) => {
@@ -85,7 +96,7 @@ export function WheelGraphic({ slices, rotation = 0, spinning = false, groupRef 
             <g key={i}>
               <path
                 d={`M0 0 L${x1} ${y1} A98 98 0 ${step > 180 ? 1 : 0} 1 ${x2} ${y2} Z`}
-                fill={sliceColor(slice, i)}
+                fill={colorOf(slice, i)}
                 stroke="#0b1020"
                 strokeWidth="1.2"
               />
@@ -98,7 +109,7 @@ export function WheelGraphic({ slices, rotation = 0, spinning = false, groupRef 
                 fontWeight="800"
                 fill="#fff"
               >
-                {sliceLabel(slice)}
+                {labelOf(slice)}
               </text>
             </g>
           )
@@ -250,33 +261,9 @@ export function WheelTV({ room, teams, slices, decks = [], run }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wheel.status, wheel.slice])
 
-  // Click each time a slice edge passes the pointer, reading the wheel's
-  // actual angle mid-animation so the clicks slow down with it.
+  // Click each time a slice edge passes the pointer (slows down with the wheel).
   const wheelGroup = useRef(null)
-  useEffect(() => {
-    if (wheel.status !== 'spinning') return
-    const step = 360 / Math.max(slices.length, 1)
-    let last = null
-    let frame
-    const loop = () => {
-      const el = wheelGroup.current
-      if (el) {
-        const m = new DOMMatrixReadOnly(getComputedStyle(el).transform)
-        // Unwrap the angle so full turns keep counting up.
-        const angle = (Math.atan2(m.b, m.a) * 180) / Math.PI
-        const edge = Math.floor(((angle % 360) + 360) % 360 / step)
-        if (last != null && edge !== last) playTick()
-        last = edge
-      }
-      frame = requestAnimationFrame(loop)
-    }
-    frame = requestAnimationFrame(loop)
-    const stop = setTimeout(() => cancelAnimationFrame(frame), SPIN_MS + 1000)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(stop)
-    }
-  }, [wheel.status, slices.length])
+  useWheelTicks(wheelGroup, wheel.status === 'spinning', slices.length, SPIN_MS)
 
   // Announce the wheel when it first appears.
   // A boom as each word of SPIN... THE... WHEEEEL!!!!! drops (timed to the CSS),
