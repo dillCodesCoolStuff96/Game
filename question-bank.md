@@ -70,3 +70,17 @@ Michigan left 1907–1917 and came back; it's listed by its first join, 1896.
   Tamagotchi, Tech Deck). Spares in `toys-spares/`. The file name is the answer.
 - **Note:** the TV fits 12 pictures in this format; use 12, or ask for the 7-per-row
   layout so all 14 fit.
+
+## Hot seat questions (IN USE, enter in Set up questions → Hot seat)
+
+| Question | Answer |
+|---|---|
+| Hollandaise sauce is made mostly from butter, lemon juice and what? | Egg yolks |
+| What choppy, layered 70s haircut is back in style now? | The shag |
+| How many bits are in a byte? | 8 |
+| The two basic knitting stitches are "knit" and what? | Purl |
+| Which country has won the most men's World Cups? | Brazil (5) |
+
+Cut: HTML stands for? (HyperText Markup Language); paella's yellow spice (saffron);
+"The Rachel" haircut; guacamole/avocado; mullet; bug; Canada & Mexico 2026 hosts.
+Idea parked: "Name these 4 athletes" with pictures (needs picture support in Hot Seat).
