@@ -12,7 +12,7 @@
 - [x] Bonus game slice: team picks from a list of bonus games (each rapid-fire deck; add new bonus game kinds to this list)
 - [x] AI-judged drawing questions (paper drawings photographed on phones, judged by Claude)
 - [x] Bonus room wheel slice: 20 hidden tiles, first symbol to 3 wins its prize (rarer = bigger)
-- [ ] 6. Game editor (build boards and questions in the app)
+- [x] 6. Game editor (Set up questions: board, wheel, bonus games, bonus room, sleigh crew, hot seat, sounds)
 
 ## Before the party (Dec 19)
 - [x] Sports column (bowls question with 8s answer time; Big Ten all-play saved in question-bank.md)
@@ -29,8 +29,8 @@
 ## Later
 - [ ] Add the fast food bonus deck (pictures in bonus-decks/images/fast-food; Dillon may swap in his own photos, logos blurred)
 - [ ] Sound overhaul: swap generated beeps for real game-show sound effects (free CC0 packs, Dillon vetoes on a test page). Moments: buzz-in, correct / wrong, time's up, wheel spinning + clicking, wheel landing, bonus game music, bonus room (tile flips + prize won fanfare)
-- [ ] Record Dillon's own voice clips for moments (maybe an in-app recorder in Set up questions: pick a moment, record, play it back)
-- [ ] Soundboard: a grid of sound bites (Dillon's voice + effects) on the admin phone; tap one and it plays on the TV speakers, any time during the game
+- [x] Record Dillon's own voice clips for moments (in-app recorder: Set up questions → Sounds)
+- [x] Soundboard on the admin phone that plays on the TV (Set up questions → Sounds)
 - [ ] Maybe show the answer countdown on phones too
 - [x] Admin screen on the host's phone showing the answer (?admin=CODE)
 - [x] Host can adjust any team's score at any time (on the TV sidebar)
