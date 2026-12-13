@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { navigate } from '../nav.js'
-import { createRoom, ensureBoard, listMyRooms, signOut } from '../storage.js'
+import { createRoom, deleteRoom, ensureBoard, listMyRooms, signOut } from '../storage.js'
 
 export default function HostHome({ user }) {
   const [rooms, setRooms] = useState([])
@@ -12,6 +12,17 @@ export default function HostHome({ user }) {
       .then(setRooms)
       .catch((err) => setError(err.message))
   }, [user.id])
+
+  async function handleDelete(room) {
+    if (!window.confirm(`Delete game ${room.code}? Its teams and scores are deleted too. Your questions are kept.`)) return
+    setError('')
+    try {
+      await deleteRoom(room.id)
+      setRooms((list) => list.filter((r) => r.id !== room.id))
+    } catch (err) {
+      setError(err.message)
+    }
+  }
 
   async function handleCreate() {
     setBusy(true)
@@ -42,7 +53,7 @@ export default function HostHome({ user }) {
 
         {rooms.length > 0 && (
           <>
-            <h2>Recent games</h2>
+            <h2>Your games</h2>
             <ul className="room-list">
               {rooms.map((room) => (
                 <li key={room.code}>
@@ -56,6 +67,15 @@ export default function HostHome({ user }) {
                     onClick={() => navigate(`?admin=${room.code}`)}
                   >
                     Admin
+                  </button>
+                  <button
+                    type="button"
+                    className="remove"
+                    aria-label={`Delete game ${room.code}`}
+                    title="Delete this game"
+                    onClick={() => handleDelete(room)}
+                  >
+                    ×
                   </button>
                 </li>
               ))}

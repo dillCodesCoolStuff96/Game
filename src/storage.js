@@ -30,11 +30,16 @@ export async function listMyRooms(userId) {
   return unwrap(
     await supabase
       .from('rooms')
-      .select('code, created_at')
+      .select('id, code, created_at')
       .eq('host_id', userId)
       .order('created_at', { ascending: false })
-      .limit(5),
+      .limit(50),
   )
+}
+
+// Host: delete a game (its teams, players, buzzes, scores... go with it).
+export async function deleteRoom(roomId) {
+  unwrap(await supabase.from('rooms').delete().eq('id', roomId))
 }
 
 // Returns null when the room doesn't exist or this user hasn't joined it.
