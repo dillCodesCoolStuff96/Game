@@ -84,3 +84,18 @@ Michigan left 1907–1917 and came back; it's listed by its first join, 1896.
 Cut: HTML stands for? (HyperText Markup Language); paella's yellow spice (saffron);
 "The Rachel" haircut; guacamole/avocado; mullet; bug; Canada & Mexico 2026 hosts.
 Idea parked: "Name these 4 athletes" with pictures (needs picture support in Hot Seat).
+
+## Final Jeopardy (IN USE, enter in Set up questions → Final Jeopardy)
+
+| Category | Question | Answer |
+|---|---|---|
+| Pop Culture | Released in 1995, it was the first feature film made entirely with computer animation. | Toy Story |
+| History | The Berlin Wall fell in this year. | 1989 |
+| Sports | (Dillon is writing this one) | |
+
+Spare Final Jeopardy clues: 1972 Miami Dolphins (only perfect NFL season); Titanic (first $1B
+movie); Zanzibar (shortest war, 1896); Alaska (bought from Russia 1867); 2004 Red Sox (3-0
+comeback); Montana & Bradshaw (4 Super Bowls before Brady); USSR (Miracle on Ice); Pete Rose
+(4,256 hits); 99 (Gretzky); New Zealand (women's vote 1893); Saint Helena (Napoleon); 1666
+(Great Fire of London); "All I Want for Christmas Is You" (#1 in 2019); Montgomery Ward
+(Rudolph, 1939); Iron Man (first MCU film); LeBron (Finals MVP with 3 teams).
