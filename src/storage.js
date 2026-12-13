@@ -336,6 +336,7 @@ export async function backToBoard(roomId) {
         buzz_open: false,
         allplay: null,
         allplay_ends_at: null,
+        question_multiplier: 1,
       })
       .eq('id', roomId),
   )
