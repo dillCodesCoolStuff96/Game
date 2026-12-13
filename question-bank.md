@@ -60,3 +60,13 @@ Michigan left 1907–1917 and came back; it's listed by its first join, 1896.
 - **Cars:** Toyota launched this luxury brand in 1989. → *What is Lexus?*
 - **Cars (hard):** The six stars in Subaru's logo represent this star cluster. → *What is the Pleiades?*
 - **Cars (hard):** This German automaker's name is the Latin word for "listen." → *What is Audi?*
+
+## Name that toy (Misc., was the 300; swapped for the AI drawing round)
+
+- **Format:** All-play → Name the pictures
+- **Prompt:** Name these toys from our childhood!
+- **Pictures:** `bonus-decks/images/toys/` (14: Beyblade, Bionicle, Bratz, Crazy Bones,
+  Furby, Hit Clips, iDog, Lite-Brite, Littlest Pet Shop, Moon Shoes, Pogs, Skip-It,
+  Tamagotchi, Tech Deck). Spares in `toys-spares/`. The file name is the answer.
+- **Note:** the TV fits 12 pictures in this format; use 12, or ask for the 7-per-row
+  layout so all 14 fit.

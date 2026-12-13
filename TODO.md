@@ -17,12 +17,12 @@
 ## Before the party (Dec 19)
 - [x] Sports column (bowls question with 8s answer time; Big Ten all-play saved in question-bank.md)
 - [x] Pop Culture column (was ????)
-- [x] Misc. column (toy all-play at 300: 12 vs 14 pictures still to decide)
+- [x] Misc. column (AI drawing round at 300; toy all-play moved to question-bank.md)
 - [ ] Spot the Diff column: 100 + 200 done; 300 (ski lodge), 400 (Lions vs Bears), 500 (workshop) still to make. Prompts in spot-the-diff-prompts.md
 - [ ] Hangouts Who Said It? column (Dillon)
 - [ ] Final Jeopardy questions (REMINDER from Dillon). Note: there's no final round in the app yet (wagers on phones, secret answers, reveal) - decide whether to build it or run it on paper
 - [ ] Re-check the sports win % question the week of Dec 19
-- [ ] Full practice run with a few phones
+- [ ] Full practice run with a few phones (include the AI drawing round: never tested with real separate teams)
 
 ## Later
 - [ ] Sound overhaul: swap generated beeps for real game-show sound effects (free CC0 packs, Dillon vetoes on a test page). Moments: buzz-in, correct / wrong, time's up, wheel spinning + clicking, wheel landing, bonus game music, bonus room (tile flips + prize won fanfare)
