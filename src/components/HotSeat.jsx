@@ -51,7 +51,8 @@ export function HotSeatTV({ room, teams, odds, run }) {
       setTimeout(() => playBoom(true), 1600),
       setTimeout(() => setRotation(landing(hot.slice, hot.names.length)), BANNER_MS),
       setTimeout(
-        () => update({ status: 'question', ends_at: Date.now() + ANSWER_SECONDS * 1000 }),
+        // Landed: show the rules until the host clicks Let's go.
+        () => update({ status: 'rules' }),
         BANNER_MS + SPIN_MS + 1200,
       ),
     ]
@@ -110,12 +111,15 @@ export function HotSeatTV({ room, teams, odds, run }) {
   }, [hot.status])
 
   const close = () => run(() => setHotSeat(room.id, null))
+  // Rules read: start the 10-second question.
+  const start = () => update({ status: 'question', ends_at: Date.now() + ANSWER_SECONDS * 1000 })
 
   useEffect(() => {
     function onKey(event) {
       let handler = null
       if (hot.status === 'question' && event.code === 'KeyC') handler = () => judge(true)
       if (hot.status === 'question' && event.code === 'KeyW') handler = () => judge(false)
+      if (hot.status === 'rules' && event.key === 'Enter') handler = start
       if (hot.status === 'done' && event.key === 'Enter') handler = close
       if (!handler) return
       event.preventDefault()
@@ -160,6 +164,14 @@ export function HotSeatTV({ room, teams, odds, run }) {
             {hot.name}
             <small>{team?.name}</small>
           </p>
+          {hot.status === 'rules' && (
+            <ul className="hotseat-rules">
+              <li>🎤 Answer <strong>out loud</strong>, by yourself. No help from your team!</li>
+              <li>⏱️ You get <strong>{ANSWER_SECONDS} seconds</strong> once the question shows</li>
+              <li>✅ Get it right and the <strong>multiplier</strong> spins: {hot.base} × 1–5 for your team</li>
+              <li>❌ Wrong or out of time: no points, and nobody can steal</li>
+            </ul>
+          )}
           {hot.status === 'question' && (
             <>
               <p className="hotseat-prompt">{hot.prompt}</p>
@@ -177,6 +189,11 @@ export function HotSeatTV({ room, teams, odds, run }) {
       )}
 
       <div className="host-controls">
+        {hot.status === 'rules' && (
+          <button type="button" className="primary big" onClick={start}>
+            Let's go! (Enter)
+          </button>
+        )}
         {hot.status === 'question' && (
           <>
             <button type="button" className="judge correct" onClick={() => judge(true)}>
@@ -210,12 +227,19 @@ export function HotSeatPhone({ state, me }) {
   const team = teams.find((t) => t.id === me.team_id)
 
   useEffect(() => {
-    if (mine && hot.status === 'question') navigator.vibrate?.([200, 100, 200])
+    if (mine && (hot.status === 'rules' || hot.status === 'question')) navigator.vibrate?.([200, 100, 200])
   }, [mine, hot.status])
 
   let body
   if (hot.status === 'spinning') body = <p className="caption wheel-phone-spinning">🔥 Hot seat! Who's it gonna be…</p>
-  else if (hot.status === 'question' && mine) {
+  else if (hot.status === 'rules' && mine) {
+    body = (
+      <>
+        <p className="wheel-result">🔥 YOU'RE IN THE HOT SEAT!</p>
+        <p className="caption">Get ready… you'll answer out loud, by yourself, in 10 seconds.</p>
+      </>
+    )
+  } else if (hot.status === 'question' && mine) {
     body = (
       <>
         <p className="wheel-result">🔥 YOU'RE IN THE HOT SEAT!</p>
