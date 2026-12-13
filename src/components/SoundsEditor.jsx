@@ -159,8 +159,15 @@ function SoundSlot({ url, onRecorded, onClear, disabled = false }) {
       rec.start()
       recorder.current = rec
       setRecording(true)
-    } catch {
-      setError('No microphone (allow mic access in the browser)')
+    } catch (err) {
+      // Say why, so it's fixable: no mic plugged in vs. permission blocked.
+      const reason = {
+        NotFoundError: 'No microphone found on this device. Try recording on your phone, or use File…',
+        NotAllowedError: 'Mic access is blocked. Click the icon left of the address bar → Microphone → Allow, then reload',
+        NotReadableError: 'The mic is busy (another app is using it) or blocked by Windows privacy settings',
+        SecurityError: 'Mic access is blocked. Click the icon left of the address bar → Microphone → Allow, then reload',
+      }[err?.name]
+      setError(reason ?? `Couldn't use the microphone (${err?.name || 'unknown error'})`)
     }
   }
 
