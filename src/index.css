@@ -305,6 +305,37 @@ body {
   min-height: 40px;
 }
 
+.effect-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.effect-picker select,
+.sound-new select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.sound-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8em;
+  height: 1.8em;
+  margin-right: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 900;
+}
+
 .sound-slot {
   display: flex;
   flex-wrap: wrap;

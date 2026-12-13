@@ -56,6 +56,24 @@ export default function HostScreen({ code }) {
   const [bonusDecks, setBonusDecks] = useState([])
   const [sleighCrew, setSleighCrew] = useState([])
   const [hotSeatSetup, setHotSeatSetup] = useState({})
+  const [soundboard, setSoundboard] = useState([])
+
+  // Keyboard soundboard: 1-9 and 0 play soundboard clips 1-10, any time
+  // (but not while typing in a box).
+  useEffect(() => {
+    function onKey(event) {
+      if (event.target.closest?.('input, textarea, select, [contenteditable]')) return
+      const match = /^(?:Digit|Numpad)(\d)$/.exec(event.code)
+      if (!match) return
+      const index = match[1] === '0' ? 9 : Number(match[1]) - 1
+      const item = soundboard[index]
+      if (!item) return
+      event.preventDefault()
+      playUrl(item.url)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [soundboard])
   const [actionError, setActionError] = useState('')
 
   const room = state?.room
@@ -80,7 +98,10 @@ export default function HostScreen({ code }) {
     if (!room?.board_id) return
     loadSleighCrew(room.board_id).then(setSleighCrew)
     loadHotSeat(room.board_id).then(setHotSeatSetup)
-    loadSounds(room.board_id).then((sounds) => setMomentSounds(sounds.moments))
+    loadSounds(room.board_id).then((sounds) => {
+      setMomentSounds(sounds)
+      setSoundboard(sounds.board ?? [])
+    })
     Promise.all([loadBoard(room.board_id), loadWheel(room.board_id), loadBonusDecks(room.board_id)])
       .then(([nextBoard, nextWheel, nextDecks]) => {
         setBoard(nextBoard)

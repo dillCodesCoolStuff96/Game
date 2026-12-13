@@ -1,3 +1,5 @@
+import { LIBRARY, MOMENT_OPTIONS } from './soundLibrary.js'
+
 // Sound effects generated with the Web Audio API (no audio files).
 // Browsers only allow sound after the user has clicked or pressed a key on the
 // page, so the context is created lazily and resumed on the first interaction.
@@ -274,27 +276,55 @@ export const MOMENTS = [
   ['santa', "Santa's 2X squares"],
 ]
 
-let momentSounds = {}
+// The board's sounds: { moments: { key: recorded url }, stock: { key: library id } }.
+let boardSounds = {}
 
-// The TV loads the board's moment sounds once and registers them here.
-export function setMomentSounds(moments) {
-  momentSounds = moments ?? {}
+// Loaded clips, so they start instantly and can be replayed.
+const clips = new Map()
+function clipFor(url) {
+  let clip = clips.get(url)
+  if (!clip) {
+    clip = new Audio(url)
+    clip.preload = 'auto'
+    clips.set(url, clip)
+  }
+  return clip
 }
 
-// Plays a clip from a full URL. Errors (missing file, blocked autoplay) are ignored.
-export function playUrl(url, volume = 1) {
-  try {
-    const clip = new Audio(url)
-    clip.volume = volume
-    clip.play().catch(() => {})
-  } catch {
-    // No audio support.
+// The sound a moment will use: a recording, a library effect, or null (built-in).
+export function momentUrl(key, sounds = boardSounds) {
+  const recorded = sounds.moments?.[key]
+  if (recorded) return recorded
+  const id = sounds.stock?.[key] ?? MOMENT_OPTIONS[key]?.[0]
+  return id && id !== 'builtin' ? (LIBRARY[id]?.url ?? null) : null
+}
+
+// The TV loads the board's sounds once and registers them here (and preloads them).
+export function setMomentSounds(sounds) {
+  boardSounds = sounds ?? {}
+  for (const [key] of MOMENTS) {
+    const url = momentUrl(key)
+    if (url) clipFor(url)
   }
 }
 
-// A moment happened: play its recording if there is one, otherwise `fallback`.
+// Plays a clip from a full URL. If it can't play (missing, offline, blocked),
+// `fallback` runs instead.
+export function playUrl(url, fallback, volume = 1) {
+  try {
+    const clip = clipFor(url)
+    clip.volume = volume
+    clip.currentTime = 0
+    clip.play().catch(() => fallback?.())
+  } catch {
+    fallback?.()
+  }
+}
+
+// A moment happened: play its recording or library effect, otherwise `fallback`
+// (the built-in sound).
 export function playMoment(key, fallback) {
-  const url = momentSounds[key]
-  if (url) playUrl(url)
+  const url = momentUrl(key)
+  if (url) playUrl(url, fallback)
   else fallback?.()
 }

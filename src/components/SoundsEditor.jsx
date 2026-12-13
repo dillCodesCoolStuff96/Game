@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { LIBRARY, MOMENT_OPTIONS, SOUNDBOARD_PICKS } from '../soundLibrary.js'
 import { MOMENTS, playUrl } from '../sounds.js'
 import { loadSounds, saveSounds, uploadSound } from '../storage.js'
 
@@ -18,6 +19,7 @@ export default function SoundsEditor({ boardId }) {
   if (!sounds) return message ? <p className="error">{message}</p> : null
 
   const moments = sounds.moments ?? {}
+  const stock = sounds.stock ?? {}
   const board = sounds.board ?? []
 
   async function save(next) {
@@ -43,14 +45,21 @@ export default function SoundsEditor({ boardId }) {
     <section className="card stack sounds-editor">
       <h2>Sounds</h2>
       <p className="muted small">
-        Record your own sound for any moment (or pick an audio file). Moments without one keep the
-        built-in sound. Record on the device whose mic you want, and keep clips short.
+        Each moment plays a game-show sound effect (pick one, ▶ to preview). Record your own (or
+        pick an audio file) and it plays instead. Effects stream from Mixkit; if one can't load,
+        the built-in beep plays.
       </p>
 
       <ul className="sound-list">
         {MOMENTS.map(([key, label]) => (
           <li key={key}>
             <span className="sound-label">{label}</span>
+            <EffectPicker
+              value={stock[key] ?? MOMENT_OPTIONS[key]?.[0] ?? 'builtin'}
+              options={MOMENT_OPTIONS[key] ?? ['builtin']}
+              recorded={Boolean(moments[key])}
+              onChange={(id) => save({ ...sounds, stock: { ...stock, [key]: id } })}
+            />
             <SoundSlot
               url={moments[key]}
               onRecorded={(blob) =>
@@ -68,11 +77,13 @@ export default function SoundsEditor({ boardId }) {
 
       <h3>Soundboard</h3>
       <p className="muted small">
-        Buttons on your admin phone (?admin=CODE). Tap one during the game and it plays on the TV.
+        On the TV keyboard, keys 1–9 and 0 play these in order (any time, even during the wheel or
+        bonus games). They're also buttons on your admin phone (?admin=CODE).
       </p>
       <ul className="sound-list">
         {board.map((item, i) => (
           <li key={item.url}>
+            <span className="sound-key">{i < 10 ? (i + 1) % 10 : ''}</span>
             <span className="sound-label">{item.label}</span>
             <button type="button" className="secondary small-button" onClick={() => playUrl(item.url)}>
               ▶ Play
@@ -87,6 +98,23 @@ export default function SoundsEditor({ boardId }) {
             </button>
           </li>
         ))}
+        <li className="sound-new">
+          <select
+            value=""
+            aria-label="Add a library sound"
+            onChange={(e) => {
+              const pick = LIBRARY[e.target.value]
+              if (pick) save({ ...sounds, board: [...board, { label: pick.name, url: pick.url }] })
+            }}
+          >
+            <option value="">+ Add a sound effect…</option>
+            {SOUNDBOARD_PICKS.map((id) => (
+              <option key={id} value={id}>
+                {LIBRARY[id].name}
+              </option>
+            ))}
+          </select>
+        </li>
         <li className="sound-new">
           <input
             placeholder="Name it (e.g. Sad trombone)"
@@ -174,12 +202,32 @@ function SoundSlot({ url, onRecorded, onClear, disabled = false }) {
           </button>
           {onClear && (
             <button type="button" className="link small" onClick={onClear}>
-              Use built-in
+              Remove recording
             </button>
           )}
         </>
       )}
       {error && <span className="error small">{error}</span>}
+    </span>
+  )
+}
+
+// Pick the library effect for a moment (or the built-in sound), with a preview.
+function EffectPicker({ value, options, recorded, onChange }) {
+  const url = value !== 'builtin' ? LIBRARY[value]?.url : null
+  return (
+    <span className="effect-picker">
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Sound effect">
+        {options.map((id) => (
+          <option key={id} value={id}>
+            {id === 'builtin' ? 'Built-in beep' : LIBRARY[id]?.name}
+          </option>
+        ))}
+      </select>
+      <button type="button" className="secondary small-button" disabled={!url} onClick={() => url && playUrl(url)}>
+        ▶
+      </button>
+      {recorded && <span className="muted small">(your recording plays)</span>}
     </span>
   )
 }

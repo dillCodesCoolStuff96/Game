@@ -102,7 +102,7 @@ function Soundboard({ items, roomId }) {
   if (items.length === 0) return null
   return (
     <div className="admin-soundboard">
-      {items.map((item) => (
+      {items.map((item, i) => (
         <button
           key={item.url}
           type="button"
@@ -113,6 +113,7 @@ function Soundboard({ items, roomId }) {
             cueSound(roomId, item.url).catch(() => setLast(null))
           }}
         >
+          {i < 10 && <span className="sound-key">{(i + 1) % 10}</span>}
           {item.label}
         </button>
       ))}
