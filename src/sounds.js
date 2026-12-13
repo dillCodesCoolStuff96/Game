@@ -296,6 +296,8 @@ export function momentUrl(key, sounds = boardSounds) {
   const recorded = sounds.moments?.[key]
   if (recorded) return recorded
   const id = sounds.stock?.[key] ?? MOMENT_OPTIONS[key]?.[0]
+  // A soundboard clip picked for this moment is stored as its URL.
+  if (id?.startsWith('http')) return id
   return id && id !== 'builtin' ? (LIBRARY[id]?.url ?? null) : null
 }
 

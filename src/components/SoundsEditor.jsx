@@ -57,6 +57,7 @@ export default function SoundsEditor({ boardId }) {
             <EffectPicker
               value={stock[key] ?? MOMENT_OPTIONS[key]?.[0] ?? 'builtin'}
               options={MOMENT_OPTIONS[key] ?? ['builtin']}
+              board={board}
               recorded={Boolean(moments[key])}
               onChange={(id) => save({ ...sounds, stock: { ...stock, [key]: id } })}
             />
@@ -220,16 +221,28 @@ function SoundSlot({ url, onRecorded, onClear, disabled = false }) {
 }
 
 // Pick the library effect for a moment (or the built-in sound), with a preview.
-function EffectPicker({ value, options, recorded, onChange }) {
-  const url = value !== 'builtin' ? LIBRARY[value]?.url : null
+// Your soundboard clips are offered too (stored by URL).
+function EffectPicker({ value, options, board = [], recorded, onChange }) {
+  const url = value?.startsWith('http') ? value : value !== 'builtin' ? LIBRARY[value]?.url : null
   return (
     <span className="effect-picker">
       <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Sound effect">
-        {options.map((id) => (
-          <option key={id} value={id}>
-            {id === 'builtin' ? 'Built-in beep' : LIBRARY[id]?.name}
-          </option>
-        ))}
+        <optgroup label="Sound effects">
+          {options.map((id) => (
+            <option key={id} value={id}>
+              {id === 'builtin' ? 'Built-in beep' : LIBRARY[id]?.name}
+            </option>
+          ))}
+        </optgroup>
+        {board.length > 0 && (
+          <optgroup label="Your soundboard clips">
+            {board.map((item) => (
+              <option key={item.url} value={item.url}>
+                🎤 {item.label}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
       <button type="button" className="secondary small-button" disabled={!url} onClick={() => url && playUrl(url)}>
         ▶
