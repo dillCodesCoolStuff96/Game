@@ -19,6 +19,7 @@ import {
   startBonus,
   setChristmas,
   startHotSeat,
+  startSanta,
   startWheel,
   undoLastScore,
 } from '../storage.js'
@@ -36,6 +37,8 @@ import TeamSidebar from './TeamSidebar.jsx'
 import { WheelTV } from './Wheel.jsx'
 import { HotSeatTV } from './HotSeat.jsx'
 import { hotSeatChance, newHotSeat, openHotSeatQuestions } from '../hotseat.js'
+import { SANTA_DELAY_MS, SANTA_VISITS, pickSantaSquares, santaChance } from '../santa.js'
+import { SantaArrival } from './Santa.jsx'
 import { SleighFlyby, Snowfall, SnowPile, StringLights, WinnerOverlay } from './Festive.jsx'
 import { remember, useChristmasClass } from '../theme.js'
 import { wheelChance } from '../wheel.js'
@@ -144,6 +147,26 @@ export default function HostScreen({ code }) {
     refresh()
   }
 
+  // Santa's 2X: decided when the timer fires, from the latest state.
+  const latest = useRef(null)
+  useEffect(() => {
+    latest.current = { state, board }
+  })
+  const santaTimer = useRef(null)
+  useEffect(() => () => clearTimeout(santaTimer.current), [])
+  function maybeSanta(force = false) {
+    const { state: now, board: currentBoard } = latest.current ?? {}
+    const r = now?.room
+    if (!r || !currentBoard || r.phase !== 'board' || r.santa) return
+    if (r.wheel || r.bonus || r.match3 || r.hotseat) return
+    const squares = currentBoard.reduce((n, c) => n + c.questions.length, 0)
+    const squaresLeft = squares - now.played.size
+    const used = r.santa_used ?? 0
+    if (!force && Math.random() >= santaChance(SANTA_VISITS - used, squaresLeft, now.teams, r.picking_team_id)) return
+    const marked = pickSantaSquares(currentBoard, now.played)
+    if (marked.length) run(() => startSanta(r.id, marked, used + 1))
+  }
+
   // Starts a hot seat if there's a player and an unused question.
   async function startHot() {
     const used = room.hotseat_used ?? []
@@ -203,7 +226,12 @@ export default function HostScreen({ code }) {
         const squaresLeft = squares - state.played.size
         if (!room.wheel && !room.bonus && !room.match3 && Math.random() < hotSeatChance(left, squaresLeft)) {
           await startHot()
+          return
         }
+        // Otherwise, maybe Santa drops in 5-10 s later with 2X squares.
+        clearTimeout(santaTimer.current)
+        const delay = SANTA_DELAY_MS[0] + Math.random() * (SANTA_DELAY_MS[1] - SANTA_DELAY_MS[0])
+        santaTimer.current = setTimeout(() => maybeSanta(), delay)
       })
     },
     // Hot seat on demand (J).
@@ -241,6 +269,8 @@ export default function HostScreen({ code }) {
         KeyU: actions.undo,
         KeyH: actions.wheel,
         KeyJ: actions.hotseat,
+        // Santa on demand (testing / for fun).
+        KeyK: () => room.phase === 'board' && maybeSanta(true),
       }
       const handler = keys[event.code]
       if (!handler) return
@@ -327,8 +357,10 @@ export default function HostScreen({ code }) {
             {board ? (
               <>
               {christmas && <StringLights />}
+              {room.santa && <SantaArrival key={room.santa.id} santa={room.santa} />}
               <BoardView
                 festive={christmas}
+                doubled={room.santa?.squares ?? []}
                 board={board}
                 played={state.played}
                 onPick={actions.pick}
@@ -544,6 +576,9 @@ function QuestionView({ question, phase, state, timer }) {
     <div className={`question-view ${question.spotdiff ? 'with-spotdiff' : ''}`}>
       <p className="question-meta">
         {question.category} · <strong>{question.value}</strong>
+        {room.question_multiplier > 1 && (
+          <span className="double-badge inline">🎅 2X = {question.value * room.question_multiplier}</span>
+        )}
       </p>
       <p className={`question-prompt ${phase === 'answer' ? 'small' : ''}`}>{question.prompt}</p>
       {question.spotdiff ? (
@@ -575,7 +610,7 @@ function QuestionView({ question, phase, state, timer }) {
           <p className="answer-text">{question.answer}</p>
           {winnerTeam ? (
             <p style={{ color: teamColor(state.teams, winnerTeam.id) }}>
-              ✓ {winnerTeam.name} +{question.value}
+              ✓ {winnerTeam.name} +{question.value * (room.question_multiplier || 1)}
             </p>
           ) : (
             <p className="muted">Nobody got it</p>

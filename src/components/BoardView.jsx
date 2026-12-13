@@ -5,7 +5,8 @@ import { playUnwrap } from '../sounds.js'
 // tag(question), if given, labels a cell (the setup screen shows question types).
 // onRename(category, name), if given, makes the category names editable.
 // festive: squares are presents that tear open (with a sound) before the pick.
-export default function BoardView({ board, played, onPick, onReopen, tag, onRename, festive = false }) {
+// doubled: question ids Santa marked 2X (shown with a badge).
+export default function BoardView({ board, played, onPick, onReopen, tag, onRename, festive = false, doubled = [] }) {
   const rows = Math.max(0, ...board.map((c) => c.questions.length))
   const [opening, setOpening] = useState(null)
 
@@ -36,12 +37,13 @@ export default function BoardView({ board, played, onPick, onReopen, tag, onRena
             <button
               key={q.id}
               type="button"
-              className={`board-cell ${done ? 'played' : ''} ${(row + col) % 2 ? 'gift-green' : ''} ${opening === q.id ? 'unwrapping' : ''}`}
+              className={`board-cell ${done ? 'played' : ''} ${(row + col) % 2 ? 'gift-green' : ''} ${opening === q.id ? 'unwrapping' : ''} ${!done && doubled.includes(q.id) ? 'doubled' : ''}`}
               onClick={() => (done ? onReopen(q) : pick(q))}
               aria-label={`${category.name} for ${q.value}${done ? ' (played)' : ''}`}
             >
               {done ? '' : q.value}
               {tag?.(q) && <span className="cell-tag">{tag(q)}</span>}
+              {!done && doubled.includes(q.id) && <span className="double-badge">2X</span>}
             </button>
           )
         }),

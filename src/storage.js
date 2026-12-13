@@ -309,6 +309,10 @@ export async function showQuestion(room, question, teams = []) {
         buzz_round: room.buzz_round + 1,
         allplay,
         allplay_ends_at: null,
+        // Santa's 2X: this square pays double if it was marked; any pick
+        // clears the marks.
+        question_multiplier: room.santa?.squares?.includes(question.id) ? 2 : 1,
+        santa: null,
       })
       .eq('id', room.id),
   )
@@ -613,6 +617,12 @@ export async function startHotSeat(roomId, hotseat, used) {
 // Host: update the live hot seat (null clears it).
 export async function setHotSeat(roomId, hotseat) {
   unwrap(await supabase.from('rooms').update({ hotseat }).eq('id', roomId))
+}
+
+// Host: Santa marks squares 2X (and counts the visit).
+export async function startSanta(roomId, squares, used) {
+  const santa = { id: `${Date.now()}`, squares }
+  unwrap(await supabase.from('rooms').update({ santa, santa_used: used }).eq('id', roomId))
 }
 
 // Sleigh crew: image URLs that pull Santa's sleigh (Christmas mode).
