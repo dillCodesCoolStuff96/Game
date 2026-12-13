@@ -20,6 +20,8 @@
 - [x] Misc. column (AI drawing round at 300; toy all-play moved to question-bank.md)
 - [x] Spot the Diff column (all five done, Dec 13)
 - [ ] Hangouts Who Said It? column (Dillon)
+- [x] Hot seat questions entered (5)
+- [x] Santa's 2X and Hot Seat tested live (Dec 13)
 - [ ] Final Jeopardy questions (REMINDER from Dillon). Note: there's no final round in the app yet (wagers on phones, secret answers, reveal) - decide whether to build it or run it on paper
 - [ ] Re-check the sports win % question the week of Dec 19
 - [ ] Full practice run with a few phones (include the AI drawing round: never tested with real separate teams)
