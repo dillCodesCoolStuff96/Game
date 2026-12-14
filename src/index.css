@@ -587,6 +587,23 @@ body {
   color: var(--accent-text);
 }
 
+.admin-sneak {
+  order: 3;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.admin-sneak button {
+  width: 100%;
+  min-height: 56px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+}
+
 /* ---------- Christmas dressing ---------- */
 /* Bits that only show in one mode. */
 .festive-only {

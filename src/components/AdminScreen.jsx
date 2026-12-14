@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { bonusItem } from '../bonus.js'
-import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds } from '../storage.js'
+import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startWheel } from '../storage.js'
 import { useRoom } from '../useRoom.js'
 import SpotDiffImages from './SpotDiffImages.jsx'
 
@@ -99,6 +99,7 @@ export default function AdminScreen({ code }) {
   return (
     <div className="admin">
       <Soundboard items={soundboard} roomId={state.room.id} />
+      <SneakWheel room={state.room} teams={state.teams} />
       {question ? (
         <div className="admin-stack">
           {/* For spot the difference, the circled pictures are the answer. */}
@@ -108,6 +109,29 @@ export default function AdminScreen({ code }) {
       ) : (
         <p className="muted">Waiting for a question…</p>
       )}
+    </div>
+  )
+}
+
+// Sneak a wheel spin in for the team that last answered right (same as H on the TV).
+function SneakWheel({ room, teams }) {
+  const [message, setMessage] = useState('')
+  const team = teams.find((t) => t.id === room.picking_team_id)
+  const busy = room.wheel || room.bonus || room.match3 || room.hotseat || room.final
+  if (!team || busy) return null
+  return (
+    <div className="admin-sneak">
+      <button
+        type="button"
+        onClick={() => {
+          navigator.vibrate?.(30)
+          setMessage('')
+          startWheel(room.id, team.id).catch((err) => setMessage(err.message))
+        }}
+      >
+        🎡 Wheel for {team.name}
+      </button>
+      {message && <p className="error small">{message}</p>}
     </div>
   )
 }
