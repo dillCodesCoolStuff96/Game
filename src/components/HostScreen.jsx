@@ -619,8 +619,18 @@ function FuzzyPicture({ src, seconds, running, clear }) {
   )
 }
 
+// The question text appears a few seconds after the pick, so the host can
+// read it out loud first.
+const PROMPT_DELAY_MS = 3000
+
 function QuestionView({ question, phase, state, timer }) {
   const { room, buzzes } = state
+  const [shownId, setShownId] = useState(null)
+  useEffect(() => {
+    const id = setTimeout(() => setShownId(question.id), PROMPT_DELAY_MS)
+    return () => clearTimeout(id)
+  }, [question.id])
+  const promptShown = shownId === question.id || phase === 'answer'
   const winner = buzzes.find((b) => b.result === 'correct')
   const winnerTeam = winner && state.teams.find((t) => t.id === winner.team_id)
 
@@ -632,7 +642,9 @@ function QuestionView({ question, phase, state, timer }) {
           <span className="double-badge inline">🎅 2X = {question.value * room.question_multiplier}</span>
         )}
       </p>
-      <p className={`question-prompt ${phase === 'answer' ? 'small' : ''}`}>{question.prompt}</p>
+      <p className={`question-prompt ${phase === 'answer' ? 'small' : ''} ${promptShown ? '' : 'hidden'}`}>
+        {question.prompt}
+      </p>
       {question.spotdiff ? (
         <>
           {/* How many to find, from the markers set up in the editor. */}

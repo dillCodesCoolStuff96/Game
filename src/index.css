@@ -1601,6 +1601,14 @@ button:disabled {
   line-height: 1.2;
 }
 
+.question-prompt.hidden {
+  opacity: 0;
+}
+
+.question-prompt {
+  transition: opacity 0.6s;
+}
+
 .question-prompt.small {
   font-size: clamp(1.1rem, 1.8vw, 1.8rem);
   color: var(--muted);

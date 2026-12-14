@@ -317,7 +317,9 @@ export async function showQuestion(room, question, teams = []) {
       .update({
         phase: 'question',
         current_question_id: question.id,
-        buzz_open: false,
+        // Buzzers open the moment a buzz-in question is picked; all-play and
+        // drawing questions don't use them.
+        buzz_open: !['allplay', 'drawing'].includes(question.kind),
         buzz_round: room.buzz_round + 1,
         allplay,
         allplay_ends_at: null,
