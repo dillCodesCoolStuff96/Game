@@ -104,12 +104,13 @@ comeback); Montana & Bradshaw (4 Super Bowls before Brady); USSR (Miracle on Ice
 
 | Value | Question | Answer | Type |
 |---|---|---|---|
-| 100 | GIRLS ONLY: Name these 4 athletes. | LeBron James / Shohei Ohtani / Amon-Ra St. Brown / Joe Burrow | All-play, 4 picture boxes, 30s (photos in bonus-decks/images/girls-athletes) |
-| 200 | This host runs the 2-6 PM show on 97.1 The Ticket. | (Dillon's answer) | Buzz-in |
-| 300 | This Memphis Grizzlies center is the heaviest player in the NBA. | Zach Edey (listed 305 lbs; re-check rosters before the party) | Buzz-in |
-| 400 | Name the NHL's Original Six teams. | Red Wings / Bruins / Blackhawks / Rangers / Canadiens / Maple Leafs | All-play list, 90s |
-| 500 | Traded to the Steelers in 1958, this Lions quarterback supposedly said Detroit wouldn't win for 50 years. | Bobby Layne | Buzz-in |
+| 100 | This host runs the 2-6 PM show on 97.1 The Ticket. | (Dillon's answer) | Buzz-in |
+| 200 | Traded to the Steelers in 1958, this Lions quarterback supposedly said Detroit wouldn't win for 50 years. | Bobby Layne | Buzz-in |
+| 300 | GIRLS ONLY: Name all 4 athletes! | 1 LeBron James · 2 Shohei Ohtani · 3 Amon-Ra St. Brown · 4 Joe Burrow | Buzz-in, one combined picture (bonus-decks/images/girls-athletes) |
+| 400 | Name the NFL teams that have never won a Super Bowl. | Lions, Browns, Bills, Bengals, Vikings, Falcons, Panthers, Cardinals, Chargers, Texans, Jaguars, Titans (12) | All-play list, -1 penalty, 90s |
+| 500 | This Memphis Grizzlies center is the heaviest starter in the NBA. | Zach Edey (check he's healthy and starting) | Buzz-in |
 
-Spares: bowling three strikes (Turkey); oldest trophy in North American pro sports (Stanley
-Cup); Phelps' gold medals (23); only perfect NFL season (1972 Miami Dolphins); only perfect
-game in World Series history, 1956 (Don Larsen).
+Spares: Original Six (used last year, don't reuse); NFL/AFC North teams; MLB teams with no World
+Series (Mariners, Padres, Rockies, Brewers, Rays, Guardians); bowling three strikes (Turkey);
+oldest trophy in North American pro sports (Stanley Cup); Phelps' gold medals (23); only
+perfect NFL season (1972 Miami Dolphins); only perfect game in World Series history, 1956 (Don Larsen).
