@@ -117,6 +117,9 @@ export default function AllPlayHost({ question, state, run, controls }) {
           <>
             <p className="muted">
               {allplay.order ? 'Put them in order' : formatHelp[allplay.format]} on your phones
+              {allplay.format === 'list' && allplay.limit && (
+                <strong className="penalty-note"> · {allplay.items.length} answers max</strong>
+              )}
               {penalty && <strong className="penalty-note"> · +1 right, −1 wrong!</strong>}
             </p>
             {allplay.order && (

@@ -604,6 +604,11 @@ body {
   font-weight: 800;
 }
 
+.allplay-count {
+  margin: 0;
+  font-weight: 800;
+}
+
 /* ---------- Christmas dressing ---------- */
 /* Bits that only show in one mode. */
 .festive-only {

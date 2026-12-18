@@ -194,6 +194,8 @@ function QuestionForm({ question, category, onDone }) {
   )
   const [allSeconds, setAllSeconds] = useState(isAllPlay ? (question.allplay?.seconds ?? 60) : 60)
   const [penalty, setPenalty] = useState(isAllPlay && Boolean(question.allplay?.penalty))
+  // List questions: each team can only add as many answers as the key has.
+  const [limit, setLimit] = useState(isAllPlay && Boolean(question.allplay?.limit))
   const [imageUrl, setImageUrl] = useState(question.image_url ?? '')
   const [fuzzy, setFuzzy] = useState(Boolean(question.fuzzy_seconds))
   const [fuzzySeconds, setFuzzySeconds] = useState(question.fuzzy_seconds ?? 20)
@@ -276,6 +278,7 @@ function QuestionForm({ question, category, onDone }) {
           seconds: allSeconds,
           items: textToKey(format, keyText),
           penalty,
+          ...(format === 'list' && limit && { limit: true }),
         },
       }
     }
@@ -513,6 +516,16 @@ function QuestionForm({ question, category, onDone }) {
             <input type="checkbox" checked={penalty} onChange={(e) => setPenalty(e.target.checked)} />
             <span>Wrong answers count −1 (+1 for each right, −1 for each wrong; best total wins)</span>
           </label>
+          {format === 'list' && (
+            <label className="check">
+              <input type="checkbox" checked={limit} onChange={(e) => setLimit(e.target.checked)} />
+              <span>
+                Limit answers to how many are in the key
+                {limit && textToKey('list', keyText).length > 0 && ` (${textToKey('list', keyText).length})`}
+                {' '}(phones show "3 of 10" and stop there, so teams can't just list everything)
+              </span>
+            </label>
+          )}
         </>
       )}
 

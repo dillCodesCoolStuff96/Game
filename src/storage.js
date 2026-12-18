@@ -287,6 +287,8 @@ export async function showQuestion(room, question, teams = []) {
         question.allplay.format === 'blanks' ? question.allplay.items.map((item) => item.label) : [],
       seconds: question.allplay.seconds,
       penalty: Boolean(question.allplay.penalty),
+      // List questions with a limit: at most this many answers per team.
+      max: question.allplay.format === 'list' && question.allplay.limit ? question.allplay.items.length : null,
     }
     // Picture boxes: phones show each box's picture next to it.
     if (question.allplay.pictures) {

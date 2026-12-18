@@ -84,18 +84,20 @@ function Mark({ answer }) {
 function ListSheet({ room, answers, editable, save }) {
   const [text, setText] = useState('')
   const filled = answers.filter((a) => a.text.trim())
+  const max = room.allplay?.max
+  const full = Boolean(max) && filled.length >= max
 
   function handleAdd(event) {
     event.preventDefault()
     const value = text.trim()
-    if (!value) return
+    if (!value || full) return
     setText('')
     save(() => addAllPlayAnswer(room.id, value))
   }
 
   return (
     <div className="allplay-sheet">
-      {editable && (
+      {editable && !full && (
         <form className="allplay-add" onSubmit={handleAdd}>
           <input
             placeholder="Type an answer"
@@ -110,8 +112,10 @@ function ListSheet({ room, answers, editable, save }) {
           </button>
         </form>
       )}
-      <p className="muted small">
-        {filled.length} answer{filled.length === 1 ? '' : 's'}
+      <p className={max ? 'allplay-count' : 'muted small'}>
+        {max
+          ? `${filled.length} of ${max} answers${full ? ': that\'s all of them! Tap × to swap one out' : ''}`
+          : `${filled.length} answer${filled.length === 1 ? '' : 's'}`}
       </p>
       <ul className="allplay-list">
         {filled.map((a) => (
