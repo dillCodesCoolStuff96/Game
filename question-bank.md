@@ -91,7 +91,7 @@ Idea parked: "Name these 4 athletes" with pictures (needs picture support in Hot
 |---|---|---|
 | Pop Culture | Released in 1995, it was the first feature film made entirely with computer animation. | Toy Story |
 | History | The Berlin Wall fell in this year. | 1989 |
-| Sports | (Dillon is writing this one) | |
+| Sports | These are the only two FBS football programs with no conference. | Notre Dame and UConn (need both) |
 
 Spare Final Jeopardy clues: 1972 Miami Dolphins (only perfect NFL season); Titanic (first $1B
 movie); Zanzibar (shortest war, 1896); Alaska (bought from Russia 1867); 2004 Red Sox (3-0
@@ -99,3 +99,17 @@ comeback); Montana & Bradshaw (4 Super Bowls before Brady); USSR (Miracle on Ice
 (4,256 hits); 99 (Gretzky); New Zealand (women's vote 1893); Saint Helena (Napoleon); 1666
 (Great Fire of London); "All I Want for Christmas Is You" (#1 in 2019); Montgomery Ward
 (Rudolph, 1939); Iron Man (first MCU film); LeBron (Finals MVP with 3 teams).
+
+## More Sports column (IN USE, replaces Hangouts Who Said It?)
+
+| Value | Question | Answer | Type |
+|---|---|---|---|
+| 100 | GIRLS ONLY: Name these 4 athletes. | LeBron James / Shohei Ohtani / Amon-Ra St. Brown / Joe Burrow | All-play, 4 picture boxes, 30s (photos in bonus-decks/images/girls-athletes) |
+| 200 | This host runs the 2-6 PM show on 97.1 The Ticket. | (Dillon's answer) | Buzz-in |
+| 300 | This Memphis Grizzlies center is the heaviest player in the NBA. | Zach Edey (listed 305 lbs; re-check rosters before the party) | Buzz-in |
+| 400 | Name the NHL's Original Six teams. | Red Wings / Bruins / Blackhawks / Rangers / Canadiens / Maple Leafs | All-play list, 90s |
+| 500 | Traded to the Steelers in 1958, this Lions quarterback supposedly said Detroit wouldn't win for 50 years. | Bobby Layne | Buzz-in |
+
+Spares: bowling three strikes (Turkey); oldest trophy in North American pro sports (Stanley
+Cup); Phelps' gold medals (23); only perfect NFL season (1972 Miami Dolphins); only perfect
+game in World Series history, 1956 (Don Larsen).
