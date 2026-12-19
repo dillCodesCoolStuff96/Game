@@ -107,7 +107,7 @@ comeback); Montana & Bradshaw (4 Super Bowls before Brady); USSR (Miracle on Ice
 | 100 | This host runs the 2-6 PM show on 97.1 The Ticket. | (Dillon's answer) | Buzz-in |
 | 200 | Traded to the Steelers in 1958, this Lions quarterback supposedly said Detroit wouldn't win for 50 years. | Bobby Layne | Buzz-in |
 | 300 | GIRLS ONLY: Name all 4 athletes! | 1 LeBron James · 2 Shohei Ohtani · 3 Amon-Ra St. Brown · 4 Joe Burrow | Buzz-in, one combined picture (bonus-decks/images/girls-athletes) |
-| 400 | Name the NFL teams that have never won a Super Bowl. | Lions, Browns, Bills, Bengals, Vikings, Falcons, Panthers, Cardinals, Chargers, Texans, Jaguars, Titans (12) | All-play list, -1 penalty, 90s |
+| 400 | Name the NBA teams that have never won a championship. | Hornets, Grizzlies, Pelicans, Clippers, Magic, Suns, Jazz, Timberwolves, Pacers, Nets (10) | All-play list, "Limit answers" ON, penalty off, 90s |
 | 500 | This Memphis Grizzlies center is the heaviest starter in the NBA. | Zach Edey (check he's healthy and starting) | Buzz-in |
 
 Spares: Original Six (used last year, don't reuse); NFL/AFC North teams; MLB teams with no World
