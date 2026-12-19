@@ -144,6 +144,14 @@ export default function HostScreen({ code }) {
   // When time runs out the alarm plays and the team stays on the clock until
   // the host picks Correct, Wrong or Next team.
   const timer = useAnswerTimer(room?.buzz_round)
+  // For the automatic Next team after a wrong answer.
+  const AUTO_NEXT_DELAY_MS = 1000
+  const autoNext = useRef(null)
+  const latestTimer = useRef(null)
+  useEffect(() => {
+    latestTimer.current = timer.current
+  })
+  useEffect(() => () => clearTimeout(autoNext.current), [])
 
   // Buzz ids already heard; null until the first load, so opening the screen
   // mid-round doesn't replay old buzzes.
@@ -243,12 +251,26 @@ export default function HostScreen({ code }) {
       if (room.wheel || room.bonus || room.match3 || !room.picking_team_id || !wheelSetup?.slices.length) return
       run(() => startWheel(room.id, room.picking_team_id))
     },
-    // Penalty only; the host presses Next team to put the next team on the clock.
+    // Penalty, then (after a 1 s pause so their time isn't eaten by the buzzer
+    // sound) the next team in line goes on the clock automatically.
     wrong: () => {
       if (judgeIndex === -1) return
       timer.stop()
       playMoment('wrong')
-      run(() => judgeAnswer(buzzes[judgeIndex].id, false))
+      const judged = judgeIndex
+      let next = nextAfter(judged)
+      if (next === -1) next = buzzes.findIndex((b, i) => i !== judged && waiting(b))
+      run(() => judgeAnswer(buzzes[judged].id, false))
+      clearTimeout(autoNext.current)
+      if (next === -1) return
+      const round = room.buzz_round
+      autoNext.current = setTimeout(() => {
+        const now = latestTimer.current
+        // Skip if the host already moved on (Next team, a new round, back to board…).
+        if (latest.current?.state?.room?.phase !== 'question') return
+        if (!now || now.round !== round || now.index !== judged || now.status === 'running') return
+        timer.start(next, question?.answer_seconds)
+      }, AUTO_NEXT_DELAY_MS)
     },
     reveal: () => {
       timer.stop()
