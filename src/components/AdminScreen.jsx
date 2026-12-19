@@ -151,7 +151,8 @@ function SneakIns({ state, board, hotSeatSetup }) {
   }
   const hotSeat = () =>
     go(async () => {
-      const hot = newHotSeat(players, hotSeatSetup, usedSeats, teams)
+      const setup = await loadHotSeat(room.board_id).catch(() => hotSeatSetup)
+      const hot = newHotSeat(players, setup, usedSeats, teams)
       if (!hot) throw new Error('No hot seat questions left (or nobody to pick)')
       await startHotSeat(room.id, hot, [...usedSeats, hot.index])
     })
