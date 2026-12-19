@@ -92,9 +92,12 @@ export default function AdminScreen({ code }) {
   }
 
   const questionId = state.room.current_question_id
-  const question = board
-    ?.flatMap((c) => c.questions)
-    .find((q) => q.id === questionId)
+  const category = board?.find((c) => c.questions.some((q) => q.id === questionId))
+  const question = category?.questions.find((q) => q.id === questionId)
+  // All-play answer keys: every item (label = answer).
+  const keyItems = question?.kind === 'allplay' ? (question.allplay?.items ?? []) : []
+  // Long answers get smaller text so the whole thing fits on the phone.
+  const answerSize = question?.spotdiff || question?.answer.length > 60 ? 'small' : question?.answer.length > 25 ? 'medium' : ''
 
   return (
     <div className="admin">
@@ -102,9 +105,24 @@ export default function AdminScreen({ code }) {
       <SneakWheel room={state.room} teams={state.teams} />
       {question ? (
         <div className="admin-stack">
+          <p className="admin-meta">
+            {category.name} · {question.value}
+          </p>
+          {question.prompt && <p className="admin-question">{question.prompt}</p>}
           {/* For spot the difference, the circled pictures are the answer. */}
           {question.spotdiff && <SpotDiffImages spotdiff={question.spotdiff} reveal />}
-          <p className={`admin-answer ${question.spotdiff ? 'small' : ''}`}>{question.answer}</p>
+          {keyItems.length > 0 ? (
+            <ol className={`admin-key ${keyItems.some((item) => item.label) ? 'labeled' : ''}`}>
+              {keyItems.map((item, i) => (
+                <li key={i}>
+                  {item.label && <span className="muted">{item.label} = </span>}
+                  <strong>{item.answer}</strong>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className={`admin-answer ${answerSize}`}>{question.answer}</p>
+          )}
         </div>
       ) : (
         <p className="muted">Waiting for a question…</p>

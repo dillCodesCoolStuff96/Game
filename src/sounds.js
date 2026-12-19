@@ -347,7 +347,7 @@ export function playMoment(key, fallback) {
 
 // Background music that loops quietly while the board is showing, and fades
 // out for questions, the wheel, bonus games, etc. Set in Sounds ("Board music").
-const MUSIC_VOLUME = 0.25
+const MUSIC_VOLUME = 0.4
 const FADE_MS = 1200
 let music = null // { url, audio }
 let musicOn = false
