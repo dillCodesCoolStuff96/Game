@@ -96,9 +96,13 @@ export default function HostScreen({ code }) {
   const lastCue = useRef(undefined)
   const cue = room?.sound_cue
   useEffect(() => {
-    if (lastCue.current !== undefined && cue?.id && cue.id !== lastCue.current) playUrl(cue.url)
+    if (lastCue.current !== undefined && cue?.id && cue.id !== lastCue.current) {
+      // Bonus Correct / Pass from the admin phone (BonusTV listens for it).
+      if (typeof cue.mark === 'boolean') window.dispatchEvent(new CustomEvent('bonus-mark', { detail: cue.mark }))
+      else if (cue.url) playUrl(cue.url)
+    }
     lastCue.current = cue?.id ?? null
-  }, [cue?.id, cue?.url])
+  }, [cue?.id, cue?.url, cue?.mark])
 
   useEffect(() => {
     if (!room?.board_id) return

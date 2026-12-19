@@ -616,6 +616,13 @@ export async function uploadSound(blob) {
 }
 
 // Admin phone: play a soundboard clip on the TV.
+// Admin phone: Correct / Pass in a bonus game. The TV does the marking (same as
+// its C / P keys), so the answer flash and break-even party still happen.
+export async function cueBonusMark(roomId, correct) {
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+  unwrap(await supabase.from('rooms').update({ sound_cue: { mark: correct, id } }).eq('id', roomId))
+}
+
 export async function cueSound(roomId, url) {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
   unwrap(await supabase.from('rooms').update({ sound_cue: { url, id } }).eq('id', roomId))

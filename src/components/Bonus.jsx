@@ -152,7 +152,13 @@ export function BonusTV({ room, teams, decks, run }) {
     }
     // Capture phase, so the board's own shortcuts don't also fire.
     window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
+    // Correct / Pass tapped on the admin phone.
+    const onPhone = (event) => bonus.status === 'playing' && mark(event.detail)
+    window.addEventListener('bonus-mark', onPhone)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('bonus-mark', onPhone)
+    }
   })
 
   return (

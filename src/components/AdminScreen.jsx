@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { bonusItem } from '../bonus.js'
-import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startHotSeat, startSanta, startWheel, resetHotSeats, undoHotSeat } from '../storage.js'
+import { cueBonusMark, cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startHotSeat, startSanta, startWheel, resetHotSeats, undoHotSeat } from '../storage.js'
 import { newHotSeat, openHotSeatQuestions } from '../hotseat.js'
 import { pickSantaSquares } from '../santa.js'
 import { useRoom } from '../useRoom.js'
@@ -91,18 +91,10 @@ export default function AdminScreen({ code }) {
     )
   }
   if (bonus?.status === 'playing') {
-    const item = bonusItem(bonus, decks.find((d) => d.id === bonus.deck_id))
     return (
       <div className="admin">
         <Soundboard items={soundboard} roomId={state.room.id} />
-        <div className="admin-stack">
-          <p className="muted">{bonus.name}</p>
-          {item ? (
-            <p className="admin-answer">{item.answer}</p>
-          ) : (
-            <p className="muted">That's every item</p>
-          )}
-        </div>
+        <AdminBonus key={bonus.deck_id} room={state.room} deck={decks.find((d) => d.id === bonus.deck_id)} />
       </div>
     )
   }
@@ -223,6 +215,43 @@ function Soundboard({ items, roomId }) {
           {item.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+// Bonus game on the admin phone: the answer plus big Correct / Pass buttons.
+// Like the TV, it moves on the moment you tap; the server catches up.
+function AdminBonus({ room, deck }) {
+  const bonus = room.bonus
+  const [local, setLocal] = useState({ index: 0, order: [] })
+  const ahead = local.index > (bonus.index ?? 0)
+  const index = ahead ? local.index : (bonus.index ?? 0)
+  const order = (ahead ? local.order : bonus.order) ?? []
+  const item = bonusItem({ ...bonus, order }, deck, index)
+  const endsAt = bonus.ends_at ? Date.parse(bonus.ends_at) : 0
+  const [error, setError] = useState('')
+
+  function mark(correct) {
+    if (!item || Date.now() >= endsAt) return
+    navigator.vibrate?.(correct ? 40 : 15)
+    setLocal({ index: index + 1, order: correct ? order : [...order, order[index]] })
+    setError('')
+    cueBonusMark(room.id, correct).catch((err) => setError(err.message))
+  }
+
+  return (
+    <div className="admin-stack">
+      <p className="muted">{bonus.name}</p>
+      {item ? <p className="admin-answer medium">{item.answer}</p> : <p className="muted">That's every item</p>}
+      <div className="admin-bonus-buttons">
+        <button type="button" className="judge correct" disabled={!item} onClick={() => mark(true)}>
+          ✓ Correct
+        </button>
+        <button type="button" className="judge wrong" disabled={!item} onClick={() => mark(false)}>
+          Pass
+        </button>
+      </div>
+      {error && <p className="error small">{error}</p>}
     </div>
   )
 }
