@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNow } from '../allplay.js'
 import { playAlarm, playBoom, playJackpot, playMoment, playReel } from '../sounds.js'
-import { adjustScore, setHotSeat } from '../storage.js'
+import { adjustScore, setHotSeat, undoHotSeat } from '../storage.js'
 import { teamColor } from '../teamColors.js'
 import { useWheelTicks } from '../useWheelTicks.js'
 import { DEFAULT_BOOST_ODDS } from '../wheel.js'
@@ -113,6 +113,13 @@ export function HotSeatTV({ room, teams, odds, run }) {
   }, [hot.status])
 
   const close = () => run(() => setHotSeat(room.id, null))
+  // Cancelled before the question showed: the question goes back for later.
+  const cancel = () =>
+    run(() =>
+      ['spinning', 'rules'].includes(hot.status)
+        ? undoHotSeat(room.id, hot, room.hotseat_used ?? [])
+        : setHotSeat(room.id, null),
+    )
   // Rules read: start the 10-second question.
   const start = () => update({ status: 'question', ends_at: Date.now() + ANSWER_SECONDS * 1000 })
 
@@ -233,7 +240,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
           </button>
         )}
         {hot.status !== 'done' && (
-          <button type="button" className="link" onClick={close}>
+          <button type="button" className="link" onClick={cancel}>
             Cancel hot seat
           </button>
         )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { bonusItem } from '../bonus.js'
-import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startHotSeat, startSanta, startWheel } from '../storage.js'
+import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startHotSeat, startSanta, startWheel, undoHotSeat } from '../storage.js'
 import { newHotSeat, openHotSeatQuestions } from '../hotseat.js'
 import { pickSantaSquares } from '../santa.js'
 import { useRoom } from '../useRoom.js'
@@ -73,6 +73,20 @@ export default function AdminScreen({ code }) {
           <p className="muted small">{hotseat.prompt}</p>
           <p className="admin-answer">{answer || '…'}</p>
         </div>
+        {/* Before any points: close it and put the question back (then re-start it if you like). */}
+        {hotseat.status !== 'reel' && (
+          <div className="admin-sneak">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.vibrate?.(30)
+                undoHotSeat(state.room.id, hotseat, state.room.hotseat_used ?? []).catch(() => {})
+              }}
+            >
+              ↩ Undo hot seat (question goes back)
+            </button>
+          </div>
+        )}
       </div>
     )
   }
