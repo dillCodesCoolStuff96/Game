@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNow } from '../allplay.js'
-import { playAlarm, playBoom, playJackpot, playMoment, playReel } from '../sounds.js'
+import { playAlarm, playBoom, playJackpot, playMoment, playReel, playRing } from '../sounds.js'
 import { adjustScore, setHotSeat, undoHotSeat } from '../storage.js'
 import { teamColor } from '../teamColors.js'
 import { useWheelTicks } from '../useWheelTicks.js'
@@ -73,8 +73,11 @@ export function HotSeatTV({ room, teams, odds, run }) {
       // Someone from the host's list with no team: ask which team first.
       if (!hot.team_id) update({ status: 'team' })
       else update({ status: 'reel', boost: pickBoost(odds) })
+    } else if (!hot.phoned) {
+      // First miss: they get to phone a friend (one teammate answers instead).
+      update({ status: 'phone' })
     } else {
-      update({ status: 'done', points: 0, result: `No points for ${team?.name ?? hot.name} this time` })
+      update({ status: 'done', points: 0, result: `Not even a friend could save ${hot.name}! No points this time` })
     }
   }
   useEffect(() => {
@@ -122,6 +125,14 @@ export function HotSeatTV({ room, teams, odds, run }) {
     )
   // Rules read: start the 10-second question.
   const start = () => update({ status: 'question', ends_at: Date.now() + ANSWER_SECONDS * 1000 })
+  // Phone a friend: ring, then the friend gets a fresh 10 seconds on the same question.
+  useEffect(() => {
+    if (hot.status === 'phone') playMoment('phone_friend', () => playRing(2))
+  }, [hot.status])
+  const friendReady = () => {
+    judged.current = false
+    update({ status: 'question', phoned: true, ends_at: Date.now() + ANSWER_SECONDS * 1000 })
+  }
 
   useEffect(() => {
     function onKey(event) {
@@ -129,6 +140,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
       if (hot.status === 'question' && event.code === 'KeyC') handler = () => judge(true)
       if (hot.status === 'question' && event.code === 'KeyW') handler = () => judge(false)
       if (hot.status === 'rules' && event.key === 'Enter') handler = start
+      if (hot.status === 'phone' && event.key === 'Enter') handler = friendReady
       if (hot.status === 'done' && event.key === 'Enter') handler = close
       if (!handler) return
       event.preventDefault()
@@ -184,11 +196,20 @@ export function HotSeatTV({ room, teams, odds, run }) {
               <li>🎤 Answer <strong>out loud</strong>, by yourself. No help from your team!</li>
               <li>⏱️ You get <strong>{ANSWER_SECONDS} seconds</strong> once the question shows</li>
               <li>✅ Get it right and the <strong>multiplier</strong> spins: {hot.base} × 1–5 for your team</li>
-              <li>❌ Wrong or out of time: no points, and nobody can steal</li>
+              <li>📞 Miss it? You get <strong>one phone-a-friend</strong>: a teammate answers instead</li>
+              <li>❌ Friend misses too: no points, and nobody can steal</li>
             </ul>
+          )}
+          {hot.status === 'phone' && (
+            <div className="phone-friend">
+              <span className="phone-friend-icon" aria-hidden="true">📞</span>
+              <p className="hotseat-right">Phoning a friend!</p>
+              <p className="muted">Pick one teammate to answer for {hot.name}</p>
+            </div>
           )}
           {hot.status === 'question' && (
             <>
+              {hot.phoned && <p className="phone-friend-tag">📞 Friend answering for {hot.name}</p>}
               <p className="hotseat-prompt">{hot.prompt}</p>
               <p className={`allplay-clock ${left <= 3 ? 'urgent' : ''}`}>{left}s</p>
             </>
@@ -210,6 +231,11 @@ export function HotSeatTV({ room, teams, odds, run }) {
         {hot.status === 'rules' && (
           <button type="button" className="primary big" onClick={start}>
             Let's go! (Enter)
+          </button>
+        )}
+        {hot.status === 'phone' && (
+          <button type="button" className="primary big" onClick={friendReady}>
+            Friend's ready (Enter)
           </button>
         )}
         {hot.status === 'question' && (
@@ -276,6 +302,15 @@ export function HotSeatPhone({ state, me }) {
         <p className="caption">{hot.prompt}</p>
         <p className="caption muted">Say your answer out loud!</p>
       </>
+    )
+  } else if (hot.status === 'phone') {
+    body = mine ? (
+      <>
+        <p className="wheel-result">📞 PHONE A FRIEND!</p>
+        <p className="caption">Pick one teammate to answer for you.</p>
+      </>
+    ) : (
+      <p className="caption">📞 {hot.name} is phoning a friend…</p>
     )
   } else if (hot.status === 'done') body = <p className="caption wheel-result">{hot.result}</p>
   else body = <p className="caption">🔥 {hot.name} is in the hot seat…</p>

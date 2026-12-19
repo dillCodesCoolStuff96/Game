@@ -71,6 +71,7 @@ export const MOMENT_OPTIONS = {
   bonus_room: ['casino', 'magichint', 'bonusreveal', 'builtin'],
   bonus_room_win: ['slotsmall', 'slotpayout', 'crowdcheer', 'builtin'],
   winner: ['crowdcheer', 'whistlecheer', 'clapping', 'builtin'],
+  phone_friend: ['builtin'],
   hotseat: ['drumsappear', 'drums', 'fanfare', 'builtin'],
   santa: ['builtin', 'chimes', 'fanfare'],
   final: ['drumsappear', 'fanfare', 'drums', 'builtin'],

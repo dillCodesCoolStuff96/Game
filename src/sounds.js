@@ -36,6 +36,21 @@ function tone(ctx, { type, frequency, start, duration, volume }) {
   osc.stop(start + duration)
 }
 
+// Old-school phone ring (two-tone, ring-ring ... ring-ring) for phone a friend.
+export function playRing(times = 2) {
+  const ctx = audio()
+  if (!ctx) return
+  const start = ctx.currentTime
+  for (let r = 0; r < times; r++) {
+    for (const burst of [0, 0.55]) {
+      const at = start + r * 1.8 + burst
+      for (const frequency of [440, 480]) {
+        tone(ctx, { type: 'sine', frequency, start: at, duration: 0.4, volume: 0.16 })
+      }
+    }
+  }
+}
+
 // Loud game-show buzzer for the first team in.
 export function playBuzzer() {
   const ctx = audio()
@@ -274,6 +289,7 @@ export const MOMENTS = [
   ['bonus_room_win', 'Bonus room three of a kind'],
   ['winner', 'Crown the winner'],
   ['hotseat', 'Hot seat'],
+  ['phone_friend', 'Hot seat: phone a friend'],
   ['santa', "Santa's 2X squares"],
   ['final', 'Final Jeopardy starts'],
   ['final_think', 'Final Jeopardy think music'],
