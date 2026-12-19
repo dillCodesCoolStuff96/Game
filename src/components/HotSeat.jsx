@@ -39,6 +39,11 @@ export function HotSeatTV({ room, teams, odds, run }) {
   // Whoever picked up the phone (any team) plays for their own team, for half.
   const friend = hot.friend
   const friendTeam = friend && teams.find((t) => t.id === friend.team_id)
+  // Once someone picks up, they're the one on screen (name, team, color, base).
+  const onCall = friend && hot.status !== 'phone'
+  const shownName = onCall ? friend.name : hot.name
+  const shownTeam = onCall ? friendTeam : team
+  const base = friend ? Math.floor(hot.base / 2) : hot.base
   const update = (patch) => run(() => setHotSeat(room.id, { ...hot, ...patch }))
 
   // Spinning: banner + booms, then the name wheel turns and lands.
@@ -104,7 +109,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
       }, REEL_MS),
       setTimeout(() => {
         // A friend's answer is worth half.
-        const points = friend ? Math.floor((hot.base * hot.boost) / 2) : hot.base * hot.boost
+        const points = base * hot.boost
         const payTeam = friend ? friendTeam : team
         run(async () => {
           await adjustScore(payTeam?.id ?? hot.team_id, points)
@@ -112,7 +117,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
             ...hot,
             status: 'done',
             points,
-            result: `${hot.boost}X${friend ? ' ÷ 2' : ''}! +${points} for ${payTeam?.name ?? 'the team'}`,
+            result: `${base} × ${hot.boost}X = +${points} for ${payTeam?.name ?? 'the team'}`,
           })
         })
       }, REEL_MS + 1400),
@@ -172,7 +177,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
   const pickTeam = (teamId) => update({ status: 'reel', team_id: teamId, boost: pickBoost(odds) })
 
   return (
-    <div className="wheel-overlay hotseat" style={{ '--team': teamColor(teams, hot.team_id) }}>
+    <div className="wheel-overlay hotseat" style={{ '--team': teamColor(teams, shownTeam?.id ?? hot.team_id) }}>
       <p className="wheel-title">
         <span>🔥 HOT SEAT!</span>
       </p>
@@ -201,15 +206,15 @@ export function HotSeatTV({ room, teams, odds, run }) {
       {hot.status !== 'spinning' && (
         <div className="hotseat-card">
           <p className="hotseat-name">
-            {hot.name}
-            <small>{team?.name}</small>
+            {shownName}
+            <small>{shownTeam?.name}</small>
           </p>
           {hot.status === 'rules' && (
             <ul className="hotseat-rules">
               <li>🎤 Answer <strong>out loud</strong>, by yourself. No help from your team!</li>
               <li>⏱️ You get <strong>{ANSWER_SECONDS} seconds</strong> once the question shows</li>
               <li>✅ Get it right and the <strong>multiplier</strong> spins: {hot.base} × 1–5 for your team</li>
-              <li>📞 Miss it? The phone rings: <strong>anyone, any team</strong>, can pick up and answer for half</li>
+              <li>📞 Miss it? The phone rings: <strong>anyone, any team</strong>, can pick up and answer for half ({Math.floor(hot.base / 2)} × 1–5)</li>
               <li>❌ They miss too: no points</li>
             </ul>
           )}
@@ -233,7 +238,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
             <>
               {friend && (
                 <p className="phone-friend-tag">
-                  📞 {friend.name} ({friendTeam?.name}) answering, for half
+                  📞 Answering for {hot.name} · {base} × 1–5
                 </p>
               )}
               <p className="hotseat-prompt">{hot.prompt}</p>
@@ -245,7 +250,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
           )}
           {hot.status === 'reel' && (
             <div className="hotseat-reel">
-              <p className="hotseat-right">Correct! {hot.base} × …</p>
+              <p className="hotseat-right">Correct! {base} × …</p>
               <MultiplierReel boost={hot.boost} phase={reelPhase} />
             </div>
           )}
