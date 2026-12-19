@@ -70,9 +70,11 @@ export function HotSeatTV({ room, teams, odds, run }) {
     judged.current = true
     if (correct) {
       playMoment('correct')
-      update({ status: 'reel', boost: pickBoost(odds) })
+      // Someone from the host's list with no team: ask which team first.
+      if (!hot.team_id) update({ status: 'team' })
+      else update({ status: 'reel', boost: pickBoost(odds) })
     } else {
-      update({ status: 'done', points: 0, result: `No points for ${team?.name ?? 'the team'} this time` })
+      update({ status: 'done', points: 0, result: `No points for ${team?.name ?? hot.name} this time` })
     }
   }
   useEffect(() => {
@@ -129,7 +131,13 @@ export function HotSeatTV({ room, teams, odds, run }) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const slices = hot.names.map((n) => ({ label: n.name, color: teamColor(teams, n.team_id) }))
+  // Names without a team get festive colors in turn.
+  const NO_TEAM = ['#c9a227', '#7c8a9e', '#b45309', '#0f766e']
+  const slices = hot.names.map((n, i) => ({
+    label: n.name,
+    color: n.team_id ? teamColor(teams, n.team_id) : NO_TEAM[i % NO_TEAM.length],
+  }))
+  const pickTeam = (teamId) => update({ status: 'reel', team_id: teamId, boost: pickBoost(odds) })
 
   return (
     <div className="wheel-overlay hotseat" style={{ '--team': teamColor(teams, hot.team_id) }}>
@@ -178,6 +186,9 @@ export function HotSeatTV({ room, teams, odds, run }) {
               <p className={`allplay-clock ${left <= 3 ? 'urgent' : ''}`}>{left}s</p>
             </>
           )}
+          {hot.status === 'team' && (
+            <p className="hotseat-right">Correct! Which team is {hot.name} on?</p>
+          )}
           {hot.status === 'reel' && (
             <div className="hotseat-reel">
               <p className="hotseat-right">Correct! {hot.base} × …</p>
@@ -204,6 +215,18 @@ export function HotSeatTV({ room, teams, odds, run }) {
             </button>
           </>
         )}
+        {hot.status === 'team' &&
+          teams.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className="secondary big"
+              style={{ borderColor: teamColor(teams, t.id) }}
+              onClick={() => pickTeam(t.id)}
+            >
+              {t.name}
+            </button>
+          ))}
         {hot.status === 'done' && (
           <button type="button" className="primary big" onClick={close}>
             Continue (Enter)
@@ -223,7 +246,7 @@ export function HotSeatTV({ room, teams, odds, run }) {
 export function HotSeatPhone({ state, me }) {
   const { room, teams } = state
   const hot = room.hotseat
-  const mine = hot.user_id === me.user_id
+  const mine = Boolean(hot.user_id) && hot.user_id === me.user_id
   const team = teams.find((t) => t.id === me.team_id)
 
   useEffect(() => {

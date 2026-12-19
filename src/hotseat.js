@@ -14,18 +14,50 @@ export function openHotSeatQuestions(setup, used = []) {
     .filter((q) => q.prompt?.trim() && !used.includes(q.i))
 }
 
+const norm = (s) => (s ?? '').trim().toLowerCase()
+
+// "Sarah = Reindeer" lines -> [{ name, team }] (team optional).
+export function parsePeople(text) {
+  return text
+    .split('\n')
+    .map((line) => {
+      const [name, team = ''] = line.split('=').map((s) => s.trim())
+      return name ? { name, ...(team && { team }) } : null
+    })
+    .filter(Boolean)
+}
+
+export const peopleText = (people = []) =>
+  people.map((p) => (p.team ? `${p.name} = ${p.team}` : p.name)).join('\n')
+
+// Who goes on the name wheel: the host's list from setup if there is one (so
+// people without phones can play), otherwise every player with a team. A
+// listed name gets its team from the list, else from a phone player with the
+// same name; no team = the host picks it on the TV after a right answer.
+export function hotSeatRoster(players, setup, teams = []) {
+  const people = setup?.people ?? []
+  if (people.length === 0) {
+    return players.filter((p) => p.team_id).map((p) => ({ user_id: p.user_id, name: p.name, team_id: p.team_id }))
+  }
+  return people.map((person) => {
+    const player = players.find((p) => norm(p.name) === norm(person.name))
+    const team = person.team && teams.find((t) => norm(t.name) === norm(person.team))
+    return { user_id: player?.user_id ?? null, name: person.name, team_id: team?.id ?? player?.team_id ?? null }
+  })
+}
+
 // The live state to start a Hot Seat, or null if there's nobody or nothing to ask.
-// Every player with a team goes on the name wheel (repeats allowed).
-export function newHotSeat(players, setup, used = []) {
+// Everyone on the roster goes on the name wheel (repeats allowed).
+export function newHotSeat(players, setup, used = [], teams = []) {
   const open = openHotSeatQuestions(setup, used)
-  const named = players.filter((p) => p.team_id)
+  const named = hotSeatRoster(players, setup, teams)
   if (open.length === 0 || named.length === 0) return null
   const question = open[Math.floor(Math.random() * open.length)]
   const slice = Math.floor(Math.random() * named.length)
   const pick = named[slice]
   return {
     status: 'spinning',
-    names: named.map((p) => ({ user_id: p.user_id, name: p.name, team_id: p.team_id })),
+    names: named,
     slice,
     user_id: pick.user_id,
     name: pick.name,

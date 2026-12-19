@@ -217,7 +217,7 @@ export default function HostScreen({ code }) {
   // Starts a hot seat if there's a player and an unused question.
   async function startHot() {
     const used = room.hotseat_used ?? []
-    const hot = newHotSeat(state.players, hotSeatSetup, used)
+    const hot = newHotSeat(state.players, hotSeatSetup, used, state.teams)
     if (hot) await startHotSeat(room.id, hot, [...used, hot.index])
   }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { parsePeople, peopleText } from '../hotseat.js'
 import { loadHotSeat, saveHotSeat } from '../storage.js'
 
 // Hot Seat setup: easy solo questions and the base points (x the 1X-5X reel).
@@ -11,7 +12,7 @@ export default function HotSeatEditor({ boardId }) {
   useEffect(() => {
     loadHotSeat(boardId)
       .then((s) => {
-        const next = { base: s.base ?? 50, questions: s.questions ?? [] }
+        const next = { base: s.base ?? 50, questions: s.questions ?? [], people: s.people ?? [] }
         setSetup(next)
         setSaved(next)
       })
@@ -62,6 +63,17 @@ export default function HotSeatEditor({ boardId }) {
           (× 1–5)
         </span>
       </label>
+      <label className="stack">
+        <span>
+          <strong>People on the name wheel</strong>{' '}
+          <span className="muted small">
+            One per line, with their team if you know it: <code>Sarah = Reindeer</code> (team name
+            as it'll be in the game). No team? The TV asks which team after a right answer. Leave
+            this empty to use everyone who joined on a phone.
+          </span>
+        </span>
+        <PeopleBox people={setup.people} onChange={(people) => setSetup({ ...setup, people })} />
+      </label>
       <ol className="hotseat-questions">
         {setup.questions.map((q, i) => (
           <li key={i}>
@@ -100,5 +112,21 @@ export default function HotSeatEditor({ boardId }) {
         {message && <span className="muted">{message}</span>}
       </div>
     </section>
+  )
+}
+
+// Free-typing box: keeps the raw text while typing, saves the parsed list.
+function PeopleBox({ people, onChange }) {
+  const [text, setText] = useState(() => peopleText(people))
+  return (
+    <textarea
+      rows={8}
+      placeholder={'Sarah = Reindeer\nMike = Elves\nGrandma'}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        onChange(parsePeople(e.target.value))
+      }}
+    />
   )
 }
