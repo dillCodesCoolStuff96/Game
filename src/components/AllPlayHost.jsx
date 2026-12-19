@@ -253,6 +253,11 @@ function Grading({ allplay, teams, answers, judged, counts, onToggle, editable }
             {byTeam(t.id).length === 0 && <span className="allplay-answer empty">No answers</span>}
           </div>
         ))}
+        {/* The key, small, to cross-check near-miss spellings. */}
+        <p className="allplay-key-list">
+          <span className="muted">Answer key ({allplay.items.length}): </span>
+          {allplay.items.map((item) => item.answer.split('/')[0]).join(' · ')}
+        </p>
       </div>
     )
   }

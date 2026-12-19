@@ -1821,6 +1821,14 @@ button:disabled {
 
 /* ---------- All-play ---------- */
 
+.allplay-key-list {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: clamp(0.85rem, 1.1vw, 1.15rem);
+  line-height: 1.5;
+  text-align: center;
+}
+
 .allplay-badge {
   display: inline-block;
   padding: 2px 12px;
