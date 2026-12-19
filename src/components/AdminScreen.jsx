@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { bonusItem } from '../bonus.js'
-import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startWheel } from '../storage.js'
+import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startHotSeat, startSanta, startWheel } from '../storage.js'
+import { newHotSeat, openHotSeatQuestions } from '../hotseat.js'
+import { pickSantaSquares } from '../santa.js'
 import { useRoom } from '../useRoom.js'
 import SpotDiffImages from './SpotDiffImages.jsx'
 
@@ -102,7 +104,7 @@ export default function AdminScreen({ code }) {
   return (
     <div className="admin">
       <Soundboard items={soundboard} roomId={state.room.id} />
-      <SneakWheel room={state.room} teams={state.teams} />
+      <SneakIns state={state} board={board} hotSeatSetup={hotSeatSetup} />
       {question ? (
         <div className="admin-stack">
           <p className="admin-meta">
@@ -131,23 +133,47 @@ export default function AdminScreen({ code }) {
   )
 }
 
-// Sneak a wheel spin in for the team that last answered right (same as H on the TV).
-function SneakWheel({ room, teams }) {
+// Sneak-ins from the phone, same as the TV keys: wheel (H), hot seat (J) and
+// Santa's 2X squares (K). Shown on the board between questions.
+function SneakIns({ state, board, hotSeatSetup }) {
   const [message, setMessage] = useState('')
+  const { room, teams, players, played } = state
   const team = teams.find((t) => t.id === room.picking_team_id)
   const busy = room.wheel || room.bonus || room.match3 || room.hotseat || room.final
-  if (!team || busy) return null
+  if (busy || room.phase !== 'board') return null
+  const usedSeats = room.hotseat_used ?? []
+  const hasHotSeat = openHotSeatQuestions(hotSeatSetup, usedSeats).length > 0
+
+  const go = (action) => {
+    navigator.vibrate?.(30)
+    setMessage('')
+    action().catch((err) => setMessage(err.message))
+  }
+  const hotSeat = () =>
+    go(async () => {
+      const hot = newHotSeat(players, hotSeatSetup, usedSeats)
+      if (!hot) throw new Error('No hot seat questions left (or no players)')
+      await startHotSeat(room.id, hot, [...usedSeats, hot.index])
+    })
+  const santa = () =>
+    go(async () => {
+      const marked = board ? pickSantaSquares(board, played) : []
+      if (!marked.length) throw new Error('No open squares left')
+      await startSanta(room.id, marked, (room.santa_used ?? 0) + 1)
+    })
+
   return (
     <div className="admin-sneak">
-      <button
-        type="button"
-        onClick={() => {
-          navigator.vibrate?.(30)
-          setMessage('')
-          startWheel(room.id, team.id).catch((err) => setMessage(err.message))
-        }}
-      >
-        🎡 Wheel for {team.name}
+      {team && (
+        <button type="button" onClick={() => go(() => startWheel(room.id, team.id))}>
+          🎡 Wheel for {team.name}
+        </button>
+      )}
+      <button type="button" disabled={!hasHotSeat} onClick={hotSeat}>
+        🔥 Hot seat{hasHotSeat ? '' : ' (none left)'}
+      </button>
+      <button type="button" disabled={Boolean(room.santa)} onClick={santa}>
+        🎅 Santa 2X squares{room.santa ? ' (on the board now)' : ''}
       </button>
       {message && <p className="error small">{message}</p>}
     </div>

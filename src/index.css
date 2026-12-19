@@ -589,8 +589,15 @@ body {
 
 .admin-sneak {
   order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   width: 100%;
   margin-top: 12px;
+}
+
+.admin-sneak button:disabled {
+  opacity: 0.45;
 }
 
 .admin-sneak button {
