@@ -10,6 +10,8 @@ export const sliceTypes = {
   bonus: { name: 'Bonus game', label: () => 'Bonus game' },
   bonus_room: { name: 'Bonus room', label: () => 'Bonus room' },
   shots: { name: 'Shots (per drink)', hasAmount: true, label: (s) => `🍻 ${s.amount}/shot` },
+  // The host runs it in person; the wheel just announces it.
+  pick_pack: { name: 'Pick a Pack!', label: () => 'Pick a Pack!' },
 }
 
 export const sliceLabel = (slice) => sliceTypes[slice.type]?.label(slice) ?? '?'
@@ -25,6 +27,7 @@ const sliceColors = {
   bonus: ['#0891b2', '#0891b2'],
   bonus_room: ['#db2777', '#db2777'],
   shots: ['#ea580c', '#ea580c'],
+  pick_pack: ['#2563eb', '#2563eb'],
 }
 
 export function sliceColor(slice, index) {
