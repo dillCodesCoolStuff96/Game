@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { bonusItem } from '../bonus.js'
-import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startHotSeat, startSanta, startWheel, undoHotSeat } from '../storage.js'
+import { cueSound, loadBoard, loadBonusDecks, loadFinal, loadHotSeat, loadSounds, startHotSeat, startSanta, startWheel, resetHotSeats, undoHotSeat } from '../storage.js'
 import { newHotSeat, openHotSeatQuestions } from '../hotseat.js'
 import { pickSantaSquares } from '../santa.js'
 import { useRoom } from '../useRoom.js'
@@ -184,9 +184,16 @@ function SneakIns({ state, board, hotSeatSetup }) {
           🎡 Wheel for {team.name}
         </button>
       )}
-      <button type="button" disabled={!hasHotSeat} onClick={hotSeat}>
-        🔥 Hot seat{hasHotSeat ? '' : ' (none left)'}
-      </button>
+      {hasHotSeat ? (
+        <button type="button" onClick={hotSeat}>
+          🔥 Hot seat
+        </button>
+      ) : (
+        // All used (or testing): make every hot seat question available again.
+        <button type="button" onClick={() => go(() => resetHotSeats(room.id))}>
+          ↺ Reuse all hot seat questions
+        </button>
+      )}
       <button type="button" disabled={Boolean(room.santa)} onClick={santa}>
         🎅 Santa 2X squares{room.santa ? ' (on the board now)' : ''}
       </button>

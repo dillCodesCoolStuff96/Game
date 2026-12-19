@@ -638,6 +638,11 @@ export async function startHotSeat(roomId, hotseat, used) {
 }
 
 // Host: update the live hot seat (null clears it).
+// Every hot seat question unused again (for testing, or a long game).
+export async function resetHotSeats(roomId) {
+  unwrap(await supabase.from('rooms').update({ hotseat_used: [] }).eq('id', roomId))
+}
+
 // Undo an accidental hot seat: close it and give its question back.
 export async function undoHotSeat(roomId, hotseat, used = []) {
   const back = used.filter((i) => i !== hotseat?.index)
