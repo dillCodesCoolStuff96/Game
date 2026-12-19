@@ -41,6 +41,9 @@ function BreakEvenParty() {
   )
 }
 
+// How long a right answer's item stays up with its answer (C/P skips it).
+const FLASH_MS = 700
+
 // What the team is playing for, e.g. "5 × 5 points per right answer".
 const stakes = (bonus) => `${bonus.multiplier} × ${bonus.points_per} points per right answer`
 
@@ -74,8 +77,26 @@ export function BonusTV({ room, teams, decks, run }) {
   useEffect(() => () => clearTimeout(partyTimer.current), [])
   const item = flash ?? nextItem
 
+  // Load and decode every picture in the deck up front (from the offer on), so
+  // the next one appears instantly instead of downloading when it's shown.
+  const preloaded = useRef([])
+  useEffect(() => {
+    if (!deck) return
+    preloaded.current = deck.items
+      .filter((i) => i.image_url)
+      .map((i) => {
+        const img = new Image()
+        img.src = i.image_url
+        img.decode?.().catch(() => {})
+        return img
+      })
+  }, [deck])
+
   function mark(isCorrect) {
-    if (bonus.status !== 'playing' || outOfItems || remaining <= 0 || flash) return
+    if (bonus.status !== 'playing' || outOfItems || remaining <= 0) return
+    // A press during the answer flash cuts it short and moves straight on.
+    clearTimeout(flashTimer.current)
+    if (flash) setFlash(null)
     if (isCorrect && breakEven && correct + 1 === breakEven) {
       // They've won back what they traded: alarm and confetti.
       playMoment('break_even', playBreakEven)
@@ -86,7 +107,7 @@ export function BonusTV({ room, teams, decks, run }) {
     if (isCorrect) {
       playBlip()
       setFlash(nextItem)
-      flashTimer.current = setTimeout(() => setFlash(null), 1000)
+      flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS)
     }
     setLocal({
       index: index + 1,
