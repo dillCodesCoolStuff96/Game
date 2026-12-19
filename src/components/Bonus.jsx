@@ -107,8 +107,12 @@ export function BonusTV({ room, teams, decks, run }) {
     setTimeout(() => run(() => bonusFinish(room.id)), 600)
   }, [bonus.status, remaining, outOfItems, room.id, run])
 
+  // Offered: its sound. Accepted (offer → ready): the "they're playing!" sound.
+  const lastStatus = useRef(bonus.status)
   useEffect(() => {
     if (bonus.status === 'offer') playMoment('bonus', playBuzzer)
+    if (bonus.status === 'ready' && lastStatus.current === 'offer') playMoment('bonus_accept', playBlip)
+    lastStatus.current = bonus.status
   }, [bonus.status])
 
   useEffect(() => {

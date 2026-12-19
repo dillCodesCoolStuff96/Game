@@ -66,6 +66,7 @@ export const MOMENT_OPTIONS = {
   wheel: ['bonusreveal', 'fanfare', 'drumsappear', 'builtin'],
   wheel_land: ['tilereveal', 'musicalreveal', 'chimes', 'builtin'],
   bonus: ['arcadebonus', 'bonuscollect', 'bonusreveal', 'builtin'],
+  bonus_accept: ['fanfare', 'crowdcheer', 'applause', 'builtin'],
   break_even: ['slotwin', 'payout', 'crowdcheer', 'builtin'],
   bonus_room: ['casino', 'magichint', 'bonusreveal', 'builtin'],
   bonus_room_win: ['slotsmall', 'slotpayout', 'crowdcheer', 'builtin'],

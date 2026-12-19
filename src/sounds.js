@@ -268,6 +268,7 @@ export const MOMENTS = [
   ['wheel', 'Wheel comes up'],
   ['wheel_land', 'Wheel stops'],
   ['bonus', 'Bonus game offered'],
+  ['bonus_accept', 'Team chooses to play the bonus game'],
   ['break_even', 'Bonus game break even'],
   ['bonus_room', 'Bonus room opens'],
   ['bonus_room_win', 'Bonus room three of a kind'],
