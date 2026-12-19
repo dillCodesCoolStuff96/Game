@@ -6,6 +6,7 @@ import {
   bonusChoose,
   bonusFinish,
   bonusMark,
+  bonusRepick,
   bonusStart,
   closeBonus,
 } from '../storage.js'
@@ -256,6 +257,11 @@ export function BonusTV({ room, teams, decks, run }) {
         {bonus.status === 'done' && (
           <button type="button" className="primary big" onClick={() => run(() => closeBonus(room.id))}>
             Continue (Enter)
+          </button>
+        )}
+        {(bonus.status === 'offer' || bonus.status === 'ready') && (
+          <button type="button" className="secondary" onClick={() => run(() => bonusRepick(room.id))}>
+            ↩ Pick a different game
           </button>
         )}
         {bonus.status !== 'done' && bonus.status !== 'playing' && (

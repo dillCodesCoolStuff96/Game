@@ -525,6 +525,12 @@ export async function bonusMark(roomId, correct) {
   unwrap(await supabase.rpc('bonus_mark', { p_room_id: roomId, p_correct: correct }))
 }
 
+// Wrong game picked: back to the bonus game list (migration 029). Un-greys the
+// game and refunds traded points.
+export async function bonusRepick(roomId) {
+  unwrap(await supabase.rpc('bonus_repick', { p_room_id: roomId }))
+}
+
 export async function bonusFinish(roomId) {
   unwrap(await supabase.rpc('bonus_finish', { p_room_id: roomId }))
 }
