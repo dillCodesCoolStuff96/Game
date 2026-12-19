@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { navigate } from '../nav.js'
-import { playBlip, playBuzzer, playJingle, playMoment, playUrl, setMomentSounds } from '../sounds.js'
+import { playBlip, playBuzzer, playJingle, playMoment, playUrl, setBoardMusic, setMomentSounds } from '../sounds.js'
 import {
   backToBoard,
   closeBuzzers,
@@ -61,6 +61,8 @@ export default function HostScreen({ code }) {
   const [hotSeatSetup, setHotSeatSetup] = useState({})
   const [finalSetup, setFinalSetup] = useState({})
   const [soundboard, setSoundboard] = useState([])
+  const [soundsLoaded, setSoundsLoaded] = useState(0)
+  const [musicMuted, setMusicMuted] = useState(false)
 
   // Keyboard soundboard: 1-9 and 0 play soundboard clips 1-10, any time
   // (but not while typing in a box).
@@ -106,6 +108,7 @@ export default function HostScreen({ code }) {
     loadSounds(room.board_id).then((sounds) => {
       setMomentSounds(sounds)
       setSoundboard(sounds.board ?? [])
+      setSoundsLoaded((n) => n + 1)
     })
     Promise.all([loadBoard(room.board_id), loadWheel(room.board_id), loadBonusDecks(room.board_id)])
       .then(([nextBoard, nextWheel, nextDecks]) => {
@@ -115,6 +118,16 @@ export default function HostScreen({ code }) {
       })
       .catch((err) => setActionError(err.message))
   }, [room?.board_id])
+
+  // Board music: loops quietly while the board is up (M mutes it).
+  const musicPlaying = Boolean(
+    soundsLoaded && room && !musicMuted && room.phase === 'board' &&
+      !room.wheel && !room.bonus && !room.match3 && !room.hotseat && !room.final,
+  )
+  useEffect(() => {
+    setBoardMusic(musicPlaying)
+  }, [musicPlaying, soundsLoaded])
+  useEffect(() => () => setBoardMusic(false), [])
 
   const questions = useMemo(() => {
     const byId = new Map()
@@ -297,6 +310,7 @@ export default function HostScreen({ code }) {
         KeyJ: actions.hotseat,
         // Santa on demand (testing / for fun).
         KeyK: () => room.phase === 'board' && maybeSanta(true),
+        KeyM: () => setMusicMuted((m) => !m),
       }
       const handler = keys[event.code]
       if (!handler) return

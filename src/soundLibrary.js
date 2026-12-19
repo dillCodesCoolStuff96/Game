@@ -74,6 +74,7 @@ export const MOMENT_OPTIONS = {
   santa: ['builtin', 'chimes', 'fanfare'],
   final: ['drumsappear', 'fanfare', 'drums', 'builtin'],
   final_think: ['suspensetimer', 'suspensewait', 'funsuspense', 'builtin'],
+  board_music: ['none'],
 }
 
 // Library sounds that make good soundboard buttons.

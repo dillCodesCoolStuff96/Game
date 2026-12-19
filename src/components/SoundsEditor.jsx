@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { LIBRARY, MOMENT_OPTIONS, SOUNDBOARD_PICKS } from '../soundLibrary.js'
-import { MOMENTS, playUrl } from '../sounds.js'
+import { MOMENTS, playUrl, toggleUrl } from '../sounds.js'
 import { loadSounds, saveSounds, uploadSound } from '../storage.js'
 
 // Sounds: record your own clip (or pick an audio file) for each game moment,
@@ -47,7 +47,8 @@ export default function SoundsEditor({ boardId }) {
       <p className="muted small">
         Each moment plays a game-show sound effect (pick one, ▶ to preview). Record your own (or
         pick an audio file) and it plays instead. Effects stream from Mixkit; if one can't load,
-        the built-in beep plays.
+        the built-in beep plays. Board music: upload a song (mp3, under 10 MB) and it loops quietly
+        on the TV whenever the board is up; press M on the TV to mute it.
       </p>
 
       <ul className="sound-list">
@@ -205,8 +206,8 @@ function SoundSlot({ url, onRecorded, onClear, disabled = false }) {
       </label>
       {url && (
         <>
-          <button type="button" className="secondary small-button" onClick={() => playUrl(url)}>
-            ▶ Play
+          <button type="button" className="secondary small-button" onClick={() => toggleUrl(url)}>
+            ▶ Play / ■ Stop
           </button>
           {onClear && (
             <button type="button" className="link small" onClick={onClear}>
@@ -230,7 +231,7 @@ function EffectPicker({ value, options, board = [], recorded, onChange }) {
         <optgroup label="Sound effects">
           {options.map((id) => (
             <option key={id} value={id}>
-              {id === 'builtin' ? 'Built-in beep' : LIBRARY[id]?.name}
+              {id === 'builtin' ? 'Built-in beep' : id === 'none' ? 'No music (upload a song with File…)' : LIBRARY[id]?.name}
             </option>
           ))}
         </optgroup>

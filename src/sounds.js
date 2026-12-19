@@ -276,6 +276,7 @@ export const MOMENTS = [
   ['santa', "Santa's 2X squares"],
   ['final', 'Final Jeopardy starts'],
   ['final_think', 'Final Jeopardy think music'],
+  ['board_music', 'Board music (loops quietly on the board)'],
 ]
 
 // The board's sounds: { moments: { key: recorded url }, stock: { key: library id } }.
@@ -307,6 +308,7 @@ export function momentUrl(key, sounds = boardSounds) {
 export function setMomentSounds(sounds) {
   boardSounds = sounds ?? {}
   for (const [key] of MOMENTS) {
+    if (key === 'board_music') continue // streamed by setBoardMusic
     const url = momentUrl(key)
     if (url) clipFor(url)
   }
@@ -325,10 +327,71 @@ export function playUrl(url, fallback, volume = 1) {
   }
 }
 
+// Editor preview: play a clip, or stop it if it's already playing (for songs).
+export function toggleUrl(url) {
+  const clip = clipFor(url)
+  if (!clip.paused) clip.pause()
+  else playUrl(url)
+}
+
 // A moment happened: play its recording or library effect, otherwise `fallback`
 // (the built-in sound).
 export function playMoment(key, fallback) {
   const url = momentUrl(key)
   if (url) playUrl(url, fallback)
   else fallback?.()
+}
+
+// ---------- Board music ----------
+
+// Background music that loops quietly while the board is showing, and fades
+// out for questions, the wheel, bonus games, etc. Set in Sounds ("Board music").
+const MUSIC_VOLUME = 0.25
+const FADE_MS = 1200
+let music = null // { url, audio }
+let musicOn = false
+let fadeTimer = null
+
+function fadeTo(audio, target, done) {
+  clearInterval(fadeTimer)
+  const steps = 20
+  const start = audio.volume
+  let step = 0
+  fadeTimer = setInterval(() => {
+    step += 1
+    audio.volume = Math.max(0, Math.min(1, start + ((target - start) * step) / steps))
+    if (step >= steps) {
+      clearInterval(fadeTimer)
+      done?.()
+    }
+  }, FADE_MS / steps)
+}
+
+// Turn the board music on or off (fades). Does nothing if no music is set.
+export function setBoardMusic(on) {
+  musicOn = on
+  const url = momentUrl('board_music')
+  if (music && music.url !== url) {
+    music.audio.pause()
+    music = null
+  }
+  if (!url) return
+  if (!music) {
+    const audio = new Audio(url)
+    audio.loop = true
+    audio.preload = 'auto'
+    audio.volume = 0
+    music = { url, audio }
+  }
+  const { audio } = music
+  if (on) {
+    // Autoplay can be blocked until the page is clicked; try again then.
+    audio.play().catch(() => {
+      window.addEventListener('pointerdown', () => musicOn && setBoardMusic(true), { once: true })
+      window.addEventListener('keydown', () => musicOn && setBoardMusic(true), { once: true })
+    })
+    fadeTo(audio, MUSIC_VOLUME)
+  } else {
+    fadeTo(audio, 0, () => !musicOn && audio.pause())
+  }
 }
