@@ -143,6 +143,18 @@ body {
   10%, 20%, 40%, 50% { transform: rotate(14deg) scale(1.08); }
 }
 
+.phone-friend-icon.picked {
+  animation: none;
+}
+
+.phone-answer {
+  width: min(64vw, 280px);
+  margin: 12px auto 0;
+  font-size: clamp(1.8rem, 10vw, 3rem);
+  background: #16a34a !important;
+  animation: phone-ring 1.8s ease-in-out infinite;
+}
+
 .phone-friend-tag {
   margin: 0;
   font-weight: 800;

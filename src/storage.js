@@ -650,6 +650,11 @@ export async function resetHotSeats(roomId) {
   unwrap(await supabase.from('rooms').update({ hotseat_used: [] }).eq('id', roomId))
 }
 
+// Player: pick up the hot seat phone (migration 030). True if you got it first.
+export async function hotSeatPickup(roomId) {
+  return unwrap(await supabase.rpc('hot_seat_pickup', { p_room_id: roomId }))
+}
+
 // Undo an accidental hot seat: close it and give its question back.
 export async function undoHotSeat(roomId, hotseat, used = []) {
   const back = used.filter((i) => i !== hotseat?.index)

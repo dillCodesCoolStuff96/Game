@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNow } from '../allplay.js'
 import { playAlarm, playBoom, playJackpot, playMoment, playReel, playRing } from '../sounds.js'
-import { adjustScore, setHotSeat, undoHotSeat } from '../storage.js'
+import { adjustScore, hotSeatPickup, setHotSeat, undoHotSeat } from '../storage.js'
 import { teamColor } from '../teamColors.js'
 import { useWheelTicks } from '../useWheelTicks.js'
 import { DEFAULT_BOOST_ODDS } from '../wheel.js'
@@ -36,6 +36,9 @@ const landing = (index, count) => 360 * 5 - (index + 0.5) * (360 / count)
 export function HotSeatTV({ room, teams, odds, run }) {
   const hot = room.hotseat
   const team = teams.find((t) => t.id === hot.team_id)
+  // Whoever picked up the phone (any team) plays for their own team, for half.
+  const friend = hot.friend
+  const friendTeam = friend && teams.find((t) => t.id === friend.team_id)
   const update = (patch) => run(() => setHotSeat(room.id, { ...hot, ...patch }))
 
   // Spinning: banner + booms, then the name wheel turns and lands.
@@ -71,13 +74,14 @@ export function HotSeatTV({ room, teams, odds, run }) {
     if (correct) {
       playMoment('correct')
       // Someone from the host's list with no team: ask which team first.
-      if (!hot.team_id) update({ status: 'team' })
+      if (!hot.team_id && !friend) update({ status: 'team' })
       else update({ status: 'reel', boost: pickBoost(odds) })
     } else if (!hot.phoned) {
-      // First miss: they get to phone a friend (one teammate answers instead).
+      // First miss: the phone rings on everyone's phone; first to answer gets it.
       update({ status: 'phone' })
     } else {
-      update({ status: 'done', points: 0, result: `Not even a friend could save ${hot.name}! No points this time` })
+      const who = friend ? `${friend.name} couldn't save ${hot.name}!` : 'Nobody picked up!'
+      update({ status: 'done', points: 0, result: `${who} No points this time` })
     }
   }
   useEffect(() => {
@@ -99,14 +103,16 @@ export function HotSeatTV({ room, teams, odds, run }) {
         playJackpot(hot.boost)
       }, REEL_MS),
       setTimeout(() => {
-        const points = hot.base * hot.boost
+        // A friend's answer is worth half.
+        const points = friend ? Math.floor((hot.base * hot.boost) / 2) : hot.base * hot.boost
+        const payTeam = friend ? friendTeam : team
         run(async () => {
-          await adjustScore(hot.team_id, points)
+          await adjustScore(payTeam?.id ?? hot.team_id, points)
           await setHotSeat(room.id, {
             ...hot,
             status: 'done',
             points,
-            result: `${hot.boost}X! +${points} for ${team?.name ?? 'the team'}`,
+            result: `${hot.boost}X${friend ? ' ÷ 2' : ''}! +${points} for ${payTeam?.name ?? 'the team'}`,
           })
         })
       }, REEL_MS + 1400),
@@ -129,10 +135,18 @@ export function HotSeatTV({ room, teams, odds, run }) {
   useEffect(() => {
     if (hot.status === 'phone') playMoment('phone_friend', () => playRing(2))
   }, [hot.status])
-  const friendReady = () => {
-    judged.current = false
-    update({ status: 'question', phoned: true, ends_at: Date.now() + ANSWER_SECONDS * 1000 })
-  }
+  // Someone picked up: show who for a moment, then their 10 seconds start.
+  useEffect(() => {
+    if (hot.status !== 'picked') return
+    playMoment('buzz')
+    const id = setTimeout(() => {
+      judged.current = false
+      update({ status: 'question', phoned: true, ends_at: Date.now() + ANSWER_SECONDS * 1000 })
+    }, 2000)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hot.status])
+  const nobody = () => update({ status: 'done', phoned: true, points: 0, result: 'Nobody picked up! No points this time' })
 
   useEffect(() => {
     function onKey(event) {
@@ -140,7 +154,6 @@ export function HotSeatTV({ room, teams, odds, run }) {
       if (hot.status === 'question' && event.code === 'KeyC') handler = () => judge(true)
       if (hot.status === 'question' && event.code === 'KeyW') handler = () => judge(false)
       if (hot.status === 'rules' && event.key === 'Enter') handler = start
-      if (hot.status === 'phone' && event.key === 'Enter') handler = friendReady
       if (hot.status === 'done' && event.key === 'Enter') handler = close
       if (!handler) return
       event.preventDefault()
@@ -196,20 +209,33 @@ export function HotSeatTV({ room, teams, odds, run }) {
               <li>🎤 Answer <strong>out loud</strong>, by yourself. No help from your team!</li>
               <li>⏱️ You get <strong>{ANSWER_SECONDS} seconds</strong> once the question shows</li>
               <li>✅ Get it right and the <strong>multiplier</strong> spins: {hot.base} × 1–5 for your team</li>
-              <li>📞 Miss it? You get <strong>one phone-a-friend</strong>: a teammate answers instead</li>
-              <li>❌ Friend misses too: no points, and nobody can steal</li>
+              <li>📞 Miss it? The phone rings: <strong>anyone, any team</strong>, can pick up and answer for half</li>
+              <li>❌ They miss too: no points</li>
             </ul>
           )}
           {hot.status === 'phone' && (
             <div className="phone-friend">
               <span className="phone-friend-icon" aria-hidden="true">📞</span>
               <p className="hotseat-right">Phoning a friend!</p>
-              <p className="muted">Pick one teammate to answer for {hot.name}</p>
+              <p className="muted">
+                First person to tap <strong>Answer</strong> on their phone gets it, any team! Worth half.
+              </p>
+            </div>
+          )}
+          {hot.status === 'picked' && friend && (
+            <div className="phone-friend">
+              <span className="phone-friend-icon picked" aria-hidden="true">📞</span>
+              <p className="hotseat-right">{friend.name} picked up!</p>
+              <p className="muted">{friendTeam?.name}</p>
             </div>
           )}
           {hot.status === 'question' && (
             <>
-              {hot.phoned && <p className="phone-friend-tag">📞 Friend answering for {hot.name}</p>}
+              {friend && (
+                <p className="phone-friend-tag">
+                  📞 {friend.name} ({friendTeam?.name}) answering, for half
+                </p>
+              )}
               <p className="hotseat-prompt">{hot.prompt}</p>
               <p className={`allplay-clock ${left <= 3 ? 'urgent' : ''}`}>{left}s</p>
             </>
@@ -234,8 +260,8 @@ export function HotSeatTV({ room, teams, odds, run }) {
           </button>
         )}
         {hot.status === 'phone' && (
-          <button type="button" className="primary big" onClick={friendReady}>
-            Friend's ready (Enter)
+          <button type="button" className="secondary" onClick={nobody}>
+            Nobody answered
           </button>
         )}
         {hot.status === 'question' && (
@@ -275,16 +301,32 @@ export function HotSeatTV({ room, teams, odds, run }) {
   )
 }
 
-// Phone: the chosen player is told; everyone else watches.
+// Phone: the chosen player is told; everyone else watches. After a miss the
+// phone "rings" on everyone else's phone, and the first to tap Answer gets it.
 export function HotSeatPhone({ state, me }) {
   const { room, teams } = state
   const hot = room.hotseat
   const mine = Boolean(hot.user_id) && hot.user_id === me.user_id
+  const friend = hot.friend
+  const myCall = Boolean(friend) && friend.user_id === me.user_id
   const team = teams.find((t) => t.id === me.team_id)
+  const [pickup, setPickup] = useState('')
 
   useEffect(() => {
     if (mine && (hot.status === 'rules' || hot.status === 'question')) navigator.vibrate?.([200, 100, 200])
+    // Ring-ring on everyone else's phone.
+    if (!mine && hot.status === 'phone') navigator.vibrate?.([400, 200, 400, 600, 400, 200, 400])
   }, [mine, hot.status])
+
+  async function answerPhone() {
+    setPickup('Picking up…')
+    try {
+      const got = await hotSeatPickup(room.id)
+      setPickup(got ? '' : 'Too slow! Someone else picked up')
+    } catch (err) {
+      setPickup(err.message)
+    }
+  }
 
   let body
   if (hot.status === 'spinning') body = <p className="caption wheel-phone-spinning">🔥 Hot seat! Who's it gonna be…</p>
@@ -295,22 +337,32 @@ export function HotSeatPhone({ state, me }) {
         <p className="caption">Get ready… you'll answer out loud, by yourself, in 10 seconds.</p>
       </>
     )
-  } else if (hot.status === 'question' && mine) {
+  } else if (hot.status === 'question' && (friend ? myCall : mine)) {
     body = (
       <>
-        <p className="wheel-result">🔥 YOU'RE IN THE HOT SEAT!</p>
+        <p className="wheel-result">{friend ? "📞 YOU'RE ON THE PHONE!" : "🔥 YOU'RE IN THE HOT SEAT!"}</p>
         <p className="caption">{hot.prompt}</p>
         <p className="caption muted">Say your answer out loud!</p>
       </>
     )
   } else if (hot.status === 'phone') {
     body = mine ? (
-      <>
-        <p className="wheel-result">📞 PHONE A FRIEND!</p>
-        <p className="caption">Pick one teammate to answer for you.</p>
-      </>
+      <p className="caption">📞 Phoning a friend… someone pick up!</p>
     ) : (
-      <p className="caption">📞 {hot.name} is phoning a friend…</p>
+      <>
+        <p className="wheel-result">📞 RING RING!</p>
+        <p className="caption">{hot.name} needs a friend. First to answer gets the question, for half the points for your team!</p>
+        <button type="button" className="buzz-button live phone-answer" disabled={Boolean(pickup)} onClick={answerPhone}>
+          📞 ANSWER
+        </button>
+        {pickup && <p className="caption muted">{pickup}</p>}
+      </>
+    )
+  } else if ((hot.status === 'picked' || hot.status === 'question') && friend) {
+    body = myCall ? (
+      <p className="wheel-result">📞 You picked up! Get ready…</p>
+    ) : (
+      <p className="caption">📞 {friend.name} picked up!</p>
     )
   } else if (hot.status === 'done') body = <p className="caption wheel-result">{hot.result}</p>
   else body = <p className="caption">🔥 {hot.name} is in the hot seat…</p>
