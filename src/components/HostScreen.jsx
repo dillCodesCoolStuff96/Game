@@ -318,6 +318,24 @@ export default function HostScreen({ code }) {
     },
   }
 
+  // Full screen (F, or the corner button). Works on every screen of the TV.
+  const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement)
+  useEffect(() => {
+    const onChange = () => setFullscreen(!!document.fullscreenElement)
+    function onKey(event) {
+      if (event.code !== 'KeyF' || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.target.closest?.('input, textarea, select')) return
+      event.preventDefault()
+      toggleFullscreen()
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [])
+
   useEffect(() => {
     function onKey(event) {
       if (!room || event.target.closest?.('input, textarea')) return
@@ -407,6 +425,11 @@ export default function HostScreen({ code }) {
         />
       )}
       <TeamSidebar code={code} state={state} refresh={refresh} />
+      {!fullscreen && (
+        <button type="button" className="fullscreen-button" onClick={toggleFullscreen} title="Full screen (F)">
+          ⛶ Full screen (F)
+        </button>
+      )}
 
       <main className="tv-main">
         {!room.board_id ? (
@@ -732,4 +755,9 @@ function QuestionView({ question, phase, state, timer }) {
       <BuzzList state={state} timer={timer} value={question.value} />
     </div>
   )
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen?.()
+  else document.documentElement.requestFullscreen?.().catch(() => {})
 }

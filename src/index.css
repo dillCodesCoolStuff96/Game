@@ -1122,15 +1122,15 @@ button:disabled {
 
 .tv {
   display: grid;
-  grid-template-columns: minmax(260px, 26vw) 1fr;
+  grid-template-columns: minmax(180px, 15vw) 1fr;
   min-height: 100vh;
 }
 
 .tv-side {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 28px;
+  gap: 12px;
+  padding: 14px 12px;
   background: var(--surface);
   border-right: 1px solid var(--border);
 }
@@ -1141,14 +1141,19 @@ button:disabled {
 
 .join img {
   width: 100%;
-  max-width: 260px;
-  border-radius: 10px;
+  max-width: 150px;
+  border-radius: 8px;
+}
+
+.join .muted {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .room-code {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-size: clamp(1.6rem, 2.6vw, 2.8rem);
   font-weight: 900;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.12em;
   color: var(--accent);
   line-height: 1.1;
 }
@@ -1156,14 +1161,14 @@ button:disabled {
 .team-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .team-list > li:not(.muted) {
-  padding: 12px 14px;
+  padding: 6px 8px;
   border-left: 6px solid var(--team);
   border-radius: 10px;
   background: var(--surface-2);
@@ -1172,13 +1177,18 @@ button:disabled {
 .team-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
+}
+
+.team-list .muted.small {
+  font-size: 0.7rem;
+  line-height: 1.25;
 }
 
 .team-name {
   flex: 1;
   min-width: 0;
-  font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+  font-size: clamp(0.95rem, 1.25vw, 1.4rem);
   font-weight: 800;
   overflow-wrap: anywhere;
 }
@@ -1208,8 +1218,26 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
-  padding: 48px 32px;
+  gap: 24px;
+  padding: 24px 20px;
+}
+
+.fullscreen-button {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+.fullscreen-button:hover {
+  opacity: 1;
 }
 
 .buzz-state {
@@ -1462,7 +1490,7 @@ button:disabled {
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 10px;
   width: 100%;
-  max-width: 1400px;
+  max-width: 1700px;
 }
 
 .board-category {
@@ -1800,9 +1828,9 @@ button:disabled {
 }
 
 .score-adjust button {
-  min-width: 28px;
-  height: 32px;
-  padding: 0 4px;
+  min-width: 20px;
+  height: 28px;
+  padding: 0 2px;
   border: 0;
   border-radius: 8px;
   background: none;
@@ -1817,7 +1845,7 @@ button:disabled {
 }
 
 .score-adjust button.team-score {
-  font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+  font-size: clamp(0.95rem, 1.25vw, 1.4rem);
   font-weight: 800;
   color: var(--accent);
   opacity: 1;
